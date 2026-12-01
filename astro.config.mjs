@@ -9,7 +9,7 @@ export default defineConfig({
   build: { format: 'file' },
   // Links are fetched ahead when the visitor hovers or touches them, so pages open instantly.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  // Figtree and Saira (both OFL) ship with the site from src/assets/fonts; Astro adds preload links and a size-matched fallback.
+  // Figtree (OFL) ships with the site from src/assets/fonts; Astro adds preload links and a size-matched fallback.
   fonts: [
     {
       provider: fontProviders.local(),
@@ -19,19 +19,6 @@ export default defineConfig({
       options: {
         variants: [
           { src: ['./src/assets/fonts/figtree-latin-wght-normal.woff2'], weight: '300 900', style: 'normal' },
-          { src: ['./src/assets/fonts/figtree-latin-wght-italic.woff2'], weight: '300 900', style: 'italic' },
-        ],
-      },
-    },
-    {
-      provider: fontProviders.local(),
-      name: 'Saira',
-      cssVariable: '--font-saira',
-      fallbacks: ['Arial Narrow', 'sans-serif'],
-      options: {
-        variants: [
-          { src: ['./src/assets/fonts/saira-latin-standard-italic.woff2'], weight: '100 900', stretch: '50% 125%', style: 'italic' },
-          { src: ['./src/assets/fonts/saira-latin-standard-normal.woff2'], weight: '100 900', stretch: '50% 125%', style: 'normal' },
         ],
       },
     },
