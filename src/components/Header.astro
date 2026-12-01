@@ -1,0 +1,239 @@
+---
+import { Image } from 'astro:assets';
+import { Languages, Menu, MessageCircle } from '@lucide/astro';
+import logo from '../assets/brand/logo.png';
+import { business, routes, t, type Lang, type RouteKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+}
+
+const { lang, route } = Astro.props;
+const m = t(lang);
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const home = routes.home[lang];
+const anchors = lang === 'es' ? { about: 'nosotros', contact: 'contacto' } : { about: 'about', contact: 'contact' };
+
+const links = [
+  { href: home, label: m.nav.home, current: route === 'home' },
+  { href: `${home}#${anchors.about}`, label: m.nav.about, current: false },
+  { href: routes.products[lang], label: m.nav.products, current: route === 'products' },
+  { href: `${home}#${anchors.contact}`, label: m.nav.contact, current: false },
+];
+---
+
+<header class="site-header border-b border-line bg-white">
+  <div class="header-inner wrap flex h-18 items-center gap-4 sm:h-21">
+    <a href={home} class="site-logo rounded-md">
+      <Image
+        src={logo}
+        alt={business.name}
+        width={150}
+        densities={[1, 2]}
+        loading="eager"
+        class="h-auto w-30 sm:w-37.5"
+      />
+    </a>
+
+    <nav class="site-nav ms-auto" aria-label={m.nav.label}>
+      <button
+        class="menu-button inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 font-bold"
+        type="button"
+        popovertarget="site-menu"
+        popovertargetaction="toggle"
+        aria-controls="site-menu"
+      >
+        <Menu aria-hidden="true" class="size-5" />
+        <span>{m.nav.menu}</span>
+      </button>
+
+      <ul id="site-menu" class="site-menu" popover="auto">
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={link.current ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a
+            href={routes[route][other]}
+            hreflang={other}
+            lang={other}
+            class="lang-link"
+            aria-label={m.nav.otherLang}
+          >
+            <Languages aria-hidden="true" class="size-4" />
+            <span>{m.nav.otherLangShort}</span>
+          </a>
+        </li>
+        <li class="menu-cta">
+          <a href={business.whatsappHref} class="btn btn-fresh" rel="noopener" target="_blank">
+            <MessageCircle aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* Keep the row's natural width measurable. */
+  .header-inner > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .site-menu {
+    margin: 0;
+    padding: 0.5rem;
+    list-style: none;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: white;
+    box-shadow: 0 24px 48px -16px rgb(14 31 82 / 0.35);
+  }
+
+  .site-menu a:not(.btn) {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+    transition: background-color 150ms;
+  }
+
+  .site-menu a:not(.btn):hover {
+    background: var(--color-brand-50);
+  }
+
+  .site-menu a[aria-current='page'] {
+    color: var(--color-brand-600);
+    background: var(--color-brand-50);
+    box-shadow: inset 0 -3px 0 var(--color-brand-600);
+  }
+
+  .lang-link {
+    color: var(--color-ink-muted);
+    font-size: 0.875rem;
+  }
+
+  .menu-cta .btn {
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+
+  .menu-button {
+    anchor-name: --menu-button;
+  }
+
+  /* Narrow layout: the list is a popover under the menu button. */
+  .site-menu[popover] {
+    position: fixed;
+    inset: auto;
+    inset-block-start: 5rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: 1rem;
+    inline-size: min(80dvw, 20rem);
+    max-inline-size: calc(100dvw - 2rem);
+    block-size: fit-content;
+    max-block-size: calc(100dvh - 6rem);
+    margin-block-start: 0.5rem;
+    overflow: auto;
+  }
+
+  @supports not selector(:popover-open) {
+    .site-menu[popover]:not(.\:popover-open) {
+      display: none;
+    }
+  }
+
+  /* Wide layout: the same list sits inline in the header. */
+  .site-header.is-wide {
+    .menu-button {
+      display: none;
+    }
+
+    .site-menu {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      inline-size: auto;
+      max-inline-size: none;
+      block-size: auto;
+      max-block-size: none;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .menu-cta {
+      margin-inline-start: 0.5rem;
+    }
+
+    .menu-cta .btn {
+      width: auto;
+      margin-top: 0;
+    }
+  }
+
+  .site-header.is-measuring * {
+    transition: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .site-menu a[aria-current='page'] {
+      text-decoration: underline;
+    }
+  }
+</style>
+
+<script>
+  // Loads the popover polyfill only where the browser lacks the Popover API.
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@oddbird/popover-polyfill@0.7.3/dist/popover.min.js';
+    document.head.append(s);
+  }
+
+  // Shows the links inline when they fit in the header row, otherwise as a popover menu.
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const inner = header?.querySelector<HTMLElement>('.header-inner');
+  const menu = header?.querySelector<HTMLElement>('#site-menu');
+  if (header && inner && menu) {
+    let lastWidth = 0;
+    const update = () => {
+      const width = header.clientWidth;
+      const wide = header.classList.contains('is-wide');
+      if (!wide && width <= lastWidth) return;
+      lastWidth = width;
+      const wasOpen = menu.matches(':popover-open');
+      header.classList.add('is-measuring', 'is-wide');
+      menu.removeAttribute('popover');
+      const fits = inner.scrollWidth <= inner.clientWidth;
+      if (!fits) {
+        header.classList.remove('is-wide');
+        menu.setAttribute('popover', 'auto');
+        if (wasOpen) menu.showPopover();
+      }
+      requestAnimationFrame(() => header.classList.remove('is-measuring'));
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    observer.observe(menu);
+    // Close the menu after following an in-page link.
+    menu.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a') && menu.hasAttribute('popover')) menu.hidePopover();
+    });
+  }
+</script>

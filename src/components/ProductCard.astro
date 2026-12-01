@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import type { Product } from '../products';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  product: Product;
+  lang: Lang;
+}
+
+const { product, lang } = Astro.props;
+const m = t(lang);
+const name = product.brand ? `${product.brand} ${product.name[lang]}` : product.name[lang];
+const searchText = [product.brand, product.name.es, product.name.en, product.size, product.ref]
+  .join(' ')
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/\p{Diacritic}/gu, '');
+---
+
+<li
+  class="product flex flex-col rounded-2xl border border-line bg-white p-3 sm:p-4"
+  data-category={product.category}
+  data-search={searchText}
+>
+  <div class="grid h-32 place-items-center sm:h-44">
+    <Image
+      src={product.image}
+      alt=""
+      height={176}
+      densities={[1, 2]}
+      format="webp"
+      loading="lazy"
+      class="max-h-full w-auto max-w-full object-contain"
+    />
+  </div>
+  <h3 class="mt-3 text-[0.9375rem] leading-snug font-bold">{name}</h3>
+  <p class="mt-1 text-sm text-ink-muted">
+    {product.size}{product.size && product.pack ? ' · ' : ''}{product.pack ? m.products.pack(product.pack) : ''}
+  </p>
+  <div class="mt-auto flex items-center justify-between gap-2 pt-3 text-xs">
+    <span class="rounded-md bg-fresh-50 px-2 py-1 font-bold text-fresh-700">{m.categories[product.category]}</span>
+    <span class="text-ink-muted">{m.products.ref} {product.ref}</span>
+  </div>
+</li>
