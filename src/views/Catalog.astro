@@ -2,6 +2,7 @@
 import { MessageCircle, Search } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
+import Wave from '../components/Wave.astro';
 import ProductCard from '../components/ProductCard.astro';
 import ProduceCard from '../components/ProduceCard.astro';
 import { products } from '../products';
@@ -27,15 +28,16 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
 ---
 
 <Base lang={lang} route={kind === 'produce' ? 'products' : 'nezka'} title={p.title} description={p.description}>
-  <section class="border-b border-line bg-white">
-    <div class="wrap py-10 sm:py-14">
-      <p class="eyebrow text-accent-600">{p.eyebrow}</p>
-      <h1 class="section-title sm:text-5xl">{p.h1}</h1>
-      <p class="mt-3 max-w-[60ch] text-lg text-ink-muted">{p.lead}</p>
+  <section class="gold-field relative overflow-hidden" aria-labelledby="catalog-title">
+    <div class="wrap pt-10 pb-4 sm:pt-14">
+      <h1 id="catalog-title" class="catalog-h1 display text-[clamp(2.75rem,8vw,5.5rem)] text-brand-600">{p.h1}</h1>
+      <p class="catalog-lead mt-3 max-w-[56ch] text-lg font-medium">{p.lead}</p>
     </div>
+    <Wave class="h-12! sm:h-16!" />
+    <div class="h-3 bg-accent-600"></div>
   </section>
 
-  <section class="wrap py-8 sm:py-10" aria-label={p.h1}>
+  <section class="wrap py-8 sm:py-10">
     <form id="catalog-filters" class="grid gap-4" role="search" hidden>
       <div class="relative max-w-md">
         <label for="q" class="mb-1 block text-sm font-semibold">{c.search}</label>
@@ -47,7 +49,7 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
           autocomplete="off"
           enterkeyhint="search"
           placeholder={p.searchPlaceholder}
-          class="h-12 w-full rounded-xl border border-[#c9c2b3] bg-white ps-11 pe-4 text-base"
+          class="h-12 w-full rounded-xl border-2 border-[#9a6b0e] bg-white ps-11 pe-4 text-base"
         />
       </div>
       <fieldset>
@@ -79,17 +81,17 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
     <ul id="catalog" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {
         kind === 'produce'
-          ? produce.map((x) => <ProduceCard item={x} lang={lang} />)
-          : products.map((x) => <ProductCard product={x} lang={lang} />)
+          ? produce.map((x, i) => <ProduceCard item={x} lang={lang} index={i} />)
+          : products.map((x, i) => <ProductCard product={x} lang={lang} index={i} />)
       }
     </ul>
 
-    <p id="catalog-empty" class="rounded-2xl border border-dashed border-line bg-white p-8 text-center" hidden>
+    <p id="catalog-empty" class="rounded-2xl border-2 border-dashed border-gold-300 bg-white p-8 text-center font-semibold" hidden>
       {c.empty}
     </p>
 
-    <div class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-fresh-50 p-6">
-      <p class="font-semibold">{c.ask}</p>
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-gold-100 p-6 sm:p-8">
+      <p class="display text-2xl text-brand-600 sm:text-3xl">{c.ask}</p>
       <a href={business.whatsappHref} class="btn btn-fresh" rel="noopener" target="_blank">
         <MessageCircle aria-hidden="true" />
         <span>WhatsApp {business.mobile}</span>
@@ -101,6 +103,15 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
 </Base>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    .catalog-h1 {
+      animation: line-in 1000ms var(--ease-out-expo) 100ms both;
+    }
+    .catalog-lead {
+      animation: rise-in 900ms var(--ease-out-expo) 350ms both;
+    }
+  }
+
   .chip {
     display: inline-flex;
     align-items: center;
@@ -117,7 +128,10 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
       border-color 150ms;
   }
   .chip:hover {
-    border-color: var(--color-fresh-600);
+    border-color: var(--color-brand-600);
+  }
+  .chip:active {
+    translate: 0 1px;
   }
   .chip .count {
     margin-inline-start: 0.25rem;
@@ -125,8 +139,8 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
     font-weight: 500;
   }
   .chip:has(:checked) {
-    background: var(--color-fresh-600);
-    border-color: var(--color-fresh-600);
+    background: var(--color-brand-600);
+    border-color: var(--color-brand-600);
     color: white;
   }
   .chip:has(:checked) .count {

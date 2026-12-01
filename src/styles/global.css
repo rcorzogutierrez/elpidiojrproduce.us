@@ -2,9 +2,17 @@
 
 @theme inline {
   --font-sans: var(--font-figtree);
+  --font-display: var(--font-saira);
 }
 
 @theme {
+  --color-gold-100: #fdf3d4;
+  --color-gold-200: #fbe7a1;
+  --color-gold-300: #f7d36b;
+  --color-gold-400: #f2c14e;
+  --color-gold-600: #c8901a;
+  --color-paper: #fff8e6;
+
   --color-brand-50: #eef2fb;
   --color-brand-100: #dae2f6;
   --color-brand-200: #b7c6ec;
@@ -14,27 +22,43 @@
   --color-night: #0e1f52;
 
   --color-accent-600: #d7191f;
+  --color-red-deep: #9e0f14;
+  --color-wine: #5c080b;
   --color-fresh-50: #e7f5ec;
   --color-fresh-600: #1c8046;
   --color-fresh-700: #166b3a;
   --color-mango: #f5b301;
 
-  --color-cream: #faf7f0;
+  --color-cream: #fff8e6;
   --color-ink: #1b2133;
-  --color-ink-muted: #545c73;
-  --color-line: #e6e1d6;
+  --color-ink-muted: #4f5568;
+  --color-line: #eadcb8;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Same-site page changes cross-fade, natively in browsers that support it. */
+/* Same-site page changes cross-fade natively; the logo stays put between pages. */
 @view-transition {
   navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 1rem;
+    scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-gold-600) var(--color-gold-100);
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -42,9 +66,10 @@
     }
   }
   body {
-    @apply bg-cream font-sans text-ink antialiased;
+    @apply bg-paper font-sans text-ink antialiased;
     font-size: 1rem;
     line-height: 1.6;
+    caret-color: var(--color-brand-600);
   }
   h1,
   h2,
@@ -55,7 +80,8 @@
     text-wrap: pretty;
   }
   ::selection {
-    @apply bg-brand-100;
+    background: var(--color-gold-300);
+    color: var(--color-ink);
   }
   :focus-visible {
     outline: 3px solid var(--color-brand-600);
@@ -63,41 +89,240 @@
     border-radius: 6px;
   }
   .on-dark :focus-visible {
-    outline-color: var(--color-mango);
+    outline-color: var(--color-gold-300);
+  }
+  a {
+    text-underline-offset: 0.2em;
   }
 }
 
+/* The card's tagline voice: Saira, heavy, condensed, italic. */
+@utility display {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 850;
+  font-stretch: 75%;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+
 @layer components {
-  /* The proforma letterhead: a blue band over a thin red band. */
-  .brand-rule {
-    height: 8px;
-    background: linear-gradient(var(--color-brand-600) 0 5px, var(--color-accent-600) 5px);
-  }
   .wrap {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
   }
-  .eyebrow {
-    @apply text-sm font-extrabold tracking-wider uppercase italic;
+
+  .section-title {
+    @apply display text-4xl text-brand-600 sm:text-5xl lg:text-6xl;
   }
+
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold transition-colors;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-bold;
+    transition:
+      background-color 150ms,
+      color 150ms,
+      box-shadow 200ms var(--ease-out-expo),
+      translate 150ms var(--ease-out-expo);
+  }
+  .btn:active {
+    translate: 0 1px;
   }
   .btn svg {
     @apply size-5 shrink-0;
   }
   .btn-fresh {
     @apply bg-fresh-600 text-white hover:bg-fresh-700;
+    box-shadow: 0 6px 16px -6px rgb(22 107 58 / 0.6);
   }
   .btn-brand {
     @apply bg-brand-600 text-white hover:bg-brand-700;
+    box-shadow: 0 6px 16px -6px rgb(30 63 158 / 0.6);
   }
-  .btn-outline-light {
-    @apply border-2 border-white/80 text-white hover:bg-white/10;
+  .btn-light {
+    @apply bg-white text-accent-600 hover:bg-gold-100;
+    box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.35);
   }
   .btn-outline {
-    @apply border-2 border-brand-600 text-brand-600 hover:bg-brand-50;
+    @apply border-2 border-brand-600 text-brand-600 hover:bg-brand-600 hover:text-white;
   }
-  .section-title {
-    @apply mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl;
+  .btn-outline-light {
+    @apply border-2 border-white text-white hover:bg-white hover:text-accent-600;
+  }
+
+  /* The card's background: gold with faint baroque swirls. */
+  .gold-field {
+    background-color: var(--color-gold-400);
+    background-image:
+      radial-gradient(120% 90% at 18% 30%, rgb(255 236 170 / 0.75), transparent 60%),
+      url('/swirls.svg');
+    background-size: auto, 360px;
+  }
+}
+
+/* Motion: content is visible by default; these only add movement where it is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sweep-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      translate: 0 2.5rem;
+      filter: blur(6px);
+    }
+  }
+  @keyframes drift {
+    to {
+      translate: var(--drift, -6%) 0;
+    }
+  }
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      translate: -1.5rem 0;
+    }
+  }
+  @keyframes header-shadow {
+    to {
+      box-shadow: 0 10px 30px -18px rgb(92 8 11 / 0.55);
+    }
+  }
+}
+
+/*
+ * Scroll reveals. Elements marked data-reveal start hidden only once the reveal script runs
+ * (html.reveal-ready), so the page stays readable without JavaScript. Full motion slides and
+ * scales them in; with reduced motion they only fade.
+ */
+.reveal-ready [data-reveal] {
+  transition:
+    opacity 700ms var(--ease-out-expo),
+    translate 900ms var(--ease-out-expo),
+    scale 900ms var(--ease-out-expo),
+    filter 700ms var(--ease-out-expo),
+    box-shadow 300ms var(--ease-out-expo);
+  transition-delay: calc(var(--d, 0) * 70ms);
+}
+.reveal-ready [data-reveal].is-in:hover {
+  transition-duration: 300ms;
+  transition-delay: 0s;
+}
+.reveal-ready [data-reveal]:not(.is-in) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready [data-reveal]:not(.is-in) {
+    translate: 0 2.5rem;
+    scale: 0.96;
+    filter: blur(4px);
+  }
+  .reveal-ready [data-reveal='left']:not(.is-in) {
+    translate: -3rem 0;
+    scale: 1;
+  }
+  .reveal-ready [data-reveal='pop']:not(.is-in) {
+    translate: 0 1rem;
+    scale: 0.6;
+  }
+}
+
+/* Moving ribbon of produce names. */
+.marquee {
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2.5rem;
+  padding-inline-end: 2.5rem;
+  min-width: max-content;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee 38s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes marquee {
+    to {
+      translate: -100% 0;
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+    50% {
+      translate: 0 -0.9rem;
+      rotate: -1.5deg;
+    }
+  }
+  @keyframes line-in {
+    from {
+      clip-path: inset(0 0 100% 0);
+      translate: 0 0.6em;
+      skew: -8deg 0;
+    }
+    to {
+      clip-path: inset(-0.2em -0.2em -0.3em -0.2em);
+    }
+  }
+  @keyframes parallax-up {
+    to {
+      translate: 0 -18%;
+    }
+  }
+  @keyframes shine {
+    from {
+      translate: -120% 0;
+    }
+    to {
+      translate: 220% 0;
+    }
+  }
+}
+
+/* A light sweep across filled buttons on hover. */
+.btn-fresh,
+.btn-brand {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-fresh::after,
+.btn-brand::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  translate: -120% 0;
+  pointer-events: none;
+  z-index: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn-fresh:hover::after,
+  .btn-brand:hover::after {
+    animation: shine 700ms var(--ease-out-expo);
+  }
+  .btn:hover {
+    translate: 0 -2px;
   }
 }
