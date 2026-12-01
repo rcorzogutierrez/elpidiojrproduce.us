@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo-cutout.png';
+import mascots from '../assets/brand/mascots-cutout.png';
+import Wave from './Wave.astro';
+import { business, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const m = t(lang).contact;
+---
+
+<!-- The real business card, rebuilt in HTML with tappable numbers. -->
+<div class="card-scene">
+  <article class="biz-card gold-field relative overflow-hidden rounded-3xl text-ink" aria-label={business.name}>
+    <div class="relative z-10 grid grid-cols-[0.9fr_1.1fr] items-center gap-2 p-4 pb-0 sm:gap-4 sm:p-6 sm:pb-0">
+      <Image src={mascots} alt="" width={240} densities={[1, 1.5]} class="h-auto w-full" loading="lazy" />
+      <div class="text-center">
+        <Image src={logo} alt="" width={300} densities={[1, 2]} class="h-auto w-full" loading="lazy" />
+        <p class="mt-2 text-sm font-extrabold tracking-wide uppercase sm:text-base">{business.contactName}</p>
+      </div>
+    </div>
+    <div class="relative -mt-2">
+      <Wave class="h-10! sm:h-14!" />
+      <div class="bg-accent-600 px-4 pb-4 text-white sm:px-6 sm:pb-5">
+        <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm sm:text-base">
+          <dt class="font-bold text-gold-100">{m.mobile}</dt>
+          <dd><a class="font-extrabold hover:underline" href={business.mobileHref}>{business.mobile}</a></dd>
+          <dt class="font-bold text-gold-100">{m.phone}</dt>
+          <dd><a class="font-extrabold hover:underline" href={business.phoneHref}>{business.phone}</a></dd>
+          <dt class="font-bold text-gold-100">{m.fax}</dt>
+          <dd class="font-extrabold">{business.fax}</dd>
+        </dl>
+        <p class="mt-2 text-xs font-bold tracking-wide uppercase sm:text-sm">{business.address}</p>
+      </div>
+    </div>
+  </article>
+</div>
+
+<style>
+  .card-scene {
+    perspective: 1200px;
+  }
+  .biz-card {
+    box-shadow:
+      0 2px 4px rgb(92 8 11 / 0.2),
+      0 30px 60px -24px rgb(92 8 11 / 0.65);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(-2deg);
+    transition: transform 500ms var(--ease-out-expo);
+  }
+  .biz-card a {
+    text-underline-offset: 0.18em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .biz-card {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  // The card tilts a little toward the pointer, like holding it in your hand.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  for (const card of document.querySelectorAll<HTMLElement>('.biz-card')) {
+    card.addEventListener('pointermove', (e) => {
+      if (reduce.matches || !fine.matches) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty('--ry', `${x * 10}deg`);
+      card.style.setProperty('--rx', `${-y * 8}deg`);
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.removeProperty('--ry');
+      card.style.removeProperty('--rx');
+    });
+  }
+</script>

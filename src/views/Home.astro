@@ -1,12 +1,12 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowRight, Check, MessageCircle } from '@lucide/astro';
+import { ArrowRight, Check, MessageCircle, Phone, Smartphone, MapPin } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
-import ProduceCard from '../components/ProduceCard.astro';
+import Wave from '../components/Wave.astro';
 import { produceStyle } from '../components/produce-style';
-import mascots from '../assets/brand/mascots.png';
-import { featuredProduce, produce } from '../produce';
+import mascots from '../assets/brand/mascots-cutout.png';
+import { produce } from '../produce';
 import { featured as nezkaFeatured } from '../products';
 import { business, produceCategories, routes, t, type Lang } from '../i18n';
 
@@ -18,171 +18,226 @@ const { lang } = Astro.props;
 const m = t(lang);
 const h = m.home;
 const aboutId = lang === 'es' ? 'nosotros' : 'about';
-const categoryCards = produceCategories.map((id) => ({
+const board = produceCategories.map((id) => ({
   id,
   label: m.produceCategories[id],
-  text: h.offer[id],
-  count: produce.filter((p) => p.category === id).length,
+  items: produce.filter((p) => p.category === id),
   style: produceStyle[id],
 }));
 ---
 
 <Base lang={lang} route="home" title={h.title} description={h.description}>
-  <section
-    class="on-dark overflow-hidden bg-night text-white"
-    style="background-image: radial-gradient(1200px 520px at 85% 15%, #2a4fb8 0, var(--color-brand-600) 42%, var(--color-night) 100%)"
-  >
-    <div class="wrap grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.1fr_0.9fr]">
+  <section class="hero gold-field relative overflow-hidden" aria-labelledby="hero-title">
+    <div class="wrap grid items-center gap-6 pt-10 pb-2 sm:pt-14 md:grid-cols-[1.25fr_1fr] lg:pt-16">
       <div>
-        <p class="eyebrow text-mango">{h.eyebrow}</p>
-        <h1 class="mt-3 text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl lg:text-[3.4rem]">
-          {h.h1}
+        <h1 id="hero-title" class="display text-[clamp(2.9rem,9vw,6rem)] text-brand-600">
+          {
+            h.h1.map((line, i) => (
+              <span class:list={['hero-line block', i === 1 && 'text-red-deep']} style={`--i:${i}`}>
+                {line}
+              </span>
+            ))
+          }
         </h1>
-        <p class="mt-5 max-w-[40ch] text-lg text-brand-100 sm:text-xl">{h.lead}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
+        <p class="hero-copy mt-5 max-w-[38ch] text-lg font-medium text-ink sm:text-xl">{h.lead}</p>
+        <div class="hero-copy mt-7 flex flex-wrap gap-3">
           <a href={business.whatsappHref} class="btn btn-fresh" rel="noopener" target="_blank">
             <MessageCircle aria-hidden="true" />
             <span>{h.whatsapp}</span>
           </a>
-          <a href={routes.products[lang]} class="btn btn-outline-light">
+          <a href={business.phoneHref} class="btn btn-brand">
+            <Phone aria-hidden="true" />
+            <span>{`${h.call} ${business.phone}`}</span>
+          </a>
+          <a href={routes.products[lang]} class="btn btn-outline">
             <span>{h.catalog}</span>
             <ArrowRight aria-hidden="true" />
           </a>
         </div>
-        <ul class="mt-10 flex flex-wrap gap-x-8 gap-y-4 text-sm text-brand-300">
-          {
-            h.facts.map((f) => (
-              <li>
-                <span class="block text-2xl font-extrabold text-white">{f.value}</span>
-                {f.label}
-              </li>
-            ))
-          }
-        </ul>
       </div>
-      <div class="mx-auto w-full max-w-md rotate-2 rounded-[1.75rem] bg-white p-5 shadow-2xl shadow-black/40 lg:max-w-none">
+      <div class="hero-mascots relative mx-auto w-full max-w-[24rem] self-end md:max-w-[26rem]">
+        <span class="mascot-shadow" aria-hidden="true"></span>
         <Image
           src={mascots}
           alt=""
           width={360}
-          densities={[1]}
+          densities={[1, 1.5]}
           loading="eager"
           fetchpriority="high"
-          class="h-auto w-full"
+          class="relative h-auto w-full"
         />
       </div>
     </div>
+    <div class="hero-wave -mt-6 sm:-mt-10">
+      <Wave />
+    </div>
   </section>
 
-  <section aria-labelledby="offer-title" class="py-16 sm:py-20">
+  <div class="on-dark bg-accent-600 text-white">
+    <ul class="wrap flex flex-wrap items-center gap-x-8 gap-y-2 pb-6 text-base font-bold sm:text-lg">
+      <li class="flex items-center gap-2">
+        <Smartphone aria-hidden="true" class="size-5 text-gold-100" />
+        <span class="text-gold-100">{h.stripCell}</span>
+        <a href={business.mobileHref} class="hover:underline">{business.mobile}</a>
+      </li>
+      <li class="flex items-center gap-2">
+        <Phone aria-hidden="true" class="size-5 text-gold-100" />
+        <span class="text-gold-100">{h.stripPhone}</span>
+        <a href={business.phoneHref} class="hover:underline">{business.phone}</a>
+      </li>
+      <li class="flex items-center gap-2">
+        <MapPin aria-hidden="true" class="size-5 text-gold-100" />
+        <a href={business.mapsHref} class="hover:underline" rel="noopener" target="_blank">{business.address}</a>
+      </li>
+    </ul>
+  </div>
+
+  <section aria-labelledby="board-title" class="py-16 sm:py-24">
     <div class="wrap">
-      <p class="eyebrow text-accent-600">{h.offerEyebrow}</p>
-      <h2 id="offer-title" class="section-title max-w-[24ch]">{h.offerTitle}</h2>
-      <p class="mt-2 text-ink-muted">{h.offerLead}</p>
-      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="board-title" class="section-title">{h.boardTitle}</h2>
+          <p class="mt-3 max-w-[52ch] text-lg text-ink-muted">{h.boardLead}</p>
+        </div>
+        <a href={routes.products[lang]} class="btn btn-outline">
+          <span>{h.boardAll}</span>
+          <ArrowRight aria-hidden="true" />
+        </a>
+      </div>
+
+      <ol class="board mt-10 divide-y-2 divide-dashed divide-gold-300 border-y-2 border-gold-300">
         {
-          categoryCards.map((c) => {
-            const Icon = c.style.icon;
+          board.map((row, i) => {
+            const Icon = row.style.icon;
             return (
-              <li>
-                <a
-                  href={`${routes.products[lang]}?c=${c.id}`}
-                  class="group flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition-colors hover:border-fresh-600"
-                >
+              <li class="board-row grid gap-4 py-6 md:grid-cols-[15rem_1fr_auto] md:items-center" style={`--i:${i}`}>
+                <h3 class="flex items-center gap-3">
                   <span
-                    class="grid size-14 place-items-center rounded-xl"
-                    style={`background:${c.style.tile};color:${c.style.fg}`}
+                    class="board-icon grid size-14 shrink-0 place-items-center rounded-2xl"
+                    style={`background:${row.style.tile};color:${row.style.fg}`}
                   >
                     <Icon aria-hidden="true" class="size-7" />
                   </span>
-                  <span class="mt-4 flex items-center gap-1 text-lg font-bold group-hover:text-fresh-700">
-                    {c.label}
-                    <ArrowRight aria-hidden="true" class="size-4" />
-                  </span>
-                  <span class="mt-2 text-ink-muted">{c.text}</span>
+                  <span class="display text-3xl text-brand-600 sm:text-4xl">{row.label}</span>
+                </h3>
+                <ul class="flex flex-wrap gap-2">
+                  {row.items.map((p) => (
+                    <li class="rounded-full border border-line bg-white px-3.5 py-1.5 text-[0.9375rem] font-semibold">
+                      {p.name[lang]}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href={`${routes.products[lang]}?c=${row.id}`}
+                  class="board-link inline-flex min-h-11 items-center gap-1 justify-self-start font-bold text-brand-600 hover:text-accent-600"
+                >
+                  {h.boardMore(row.label)}
+                  <ArrowRight aria-hidden="true" class="size-4" />
                 </a>
               </li>
             );
           })
         }
-      </ul>
+      </ol>
     </div>
   </section>
 
-  <section aria-labelledby="featured-title" class="border-y border-line bg-white py-16 sm:py-20">
-    <div class="wrap">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p class="eyebrow text-accent-600">{h.featuredEyebrow}</p>
-          <h2 id="featured-title" class="section-title">{h.featuredTitle}</h2>
-          <p class="mt-2 text-ink-muted">{h.featuredLead}</p>
-        </div>
-        <a href={routes.products[lang]} class="btn btn-outline">
-          <span>{h.allProducts}</span>
-          <ArrowRight aria-hidden="true" />
-        </a>
-      </div>
-      <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-        {featuredProduce.map((p) => <ProduceCard item={p} lang={lang} />)}
-      </ul>
-    </div>
-  </section>
-
-  <section id={aboutId} aria-labelledby="about-title" class="py-16 sm:py-20">
-    <div class="wrap grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+  <section id={aboutId} aria-labelledby="about-title" class="bg-white py-16 sm:py-24">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-start">
       <div>
-        <p class="eyebrow text-accent-600">{h.aboutEyebrow}</p>
         <h2 id="about-title" class="section-title">{h.aboutTitle}</h2>
-        {h.about.map((p) => <p class="mt-4 max-w-[62ch] text-lg text-ink-muted">{p}</p>)}
-      </div>
-      <div class="rounded-2xl bg-brand-50 p-6 sm:p-8">
-        <h3 class="text-xl font-bold text-brand-700">{h.whyTitle}</h3>
-        <ul class="mt-4 space-y-3">
+        {h.about.map((p) => <p class="mt-5 max-w-[60ch] text-lg text-ink-muted">{p}</p>)}
+        <ul class="mt-8 grid gap-3 sm:grid-cols-2">
           {
             h.why.map((w) => (
-              <li class="flex gap-3">
-                <Check aria-hidden="true" class="mt-0.5 size-5 shrink-0 text-fresh-700" />
-                <span class="font-semibold">{w}</span>
+              <li class="flex items-start gap-3 font-semibold">
+                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-fresh-600 text-white">
+                  <Check aria-hidden="true" class="size-4" stroke-width={3} />
+                </span>
+                {w}
               </li>
             ))
           }
         </ul>
       </div>
-    </div>
-  </section>
 
-  <section aria-labelledby="nezka-title" class="pb-16 sm:pb-20">
-    <div class="wrap">
-      <div class="grid gap-8 rounded-3xl border border-line bg-white p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
-        <div>
-          <p class="eyebrow text-accent-600">{h.nezkaEyebrow}</p>
-          <h2 id="nezka-title" class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{h.nezkaTitle}</h2>
-          <p class="mt-3 text-ink-muted">{h.nezkaLead}</p>
-          <a href={routes.nezka[lang]} class="btn btn-outline mt-6">
-            <span>{h.nezkaLink}</span>
-            <ArrowRight aria-hidden="true" />
-          </a>
-        </div>
-        <ul class="grid grid-cols-4 gap-2 sm:gap-4" aria-hidden="true">
+      <div class="rounded-[2rem] bg-gold-100 p-6 sm:p-8">
+        <h3 class="display text-3xl text-brand-600 sm:text-4xl">{h.nezkaTitle}</h3>
+        <p class="mt-3 text-ink-muted">{h.nezkaLead}</p>
+        <ul class="mt-6 grid grid-cols-4 gap-3" aria-hidden="true">
           {
-            nezkaFeatured.slice(0, 4).map((p) => (
-              <li class="grid h-24 place-items-center sm:h-36">
+            nezkaFeatured.map((p) => (
+              <li class="nezka-item grid h-24 place-items-center sm:h-32">
                 <Image
                   src={p.image}
                   alt=""
-                  height={144}
+                  height={128}
                   densities={[1, 2]}
                   format="webp"
                   loading="lazy"
-                  class="max-h-full w-auto max-w-full object-contain"
+                  class="max-h-full w-auto max-w-full object-contain drop-shadow-md"
                 />
               </li>
             ))
           }
         </ul>
+        <a href={routes.nezka[lang]} class="btn btn-brand mt-6">
+          <span>{h.nezkaLink}</span>
+          <ArrowRight aria-hidden="true" />
+        </a>
       </div>
     </div>
   </section>
 
   <Contact lang={lang} />
 </Base>
+
+<style>
+  .mascot-shadow {
+    position: absolute;
+    inset: auto 10% 4% 10%;
+    height: 14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(92 8 11 / 0.35), transparent);
+  }
+
+  .board-row .board-icon {
+    transition: rotate 300ms var(--ease-out-expo), scale 300ms var(--ease-out-expo);
+  }
+  .board-row:hover .board-icon {
+    rotate: -8deg;
+    scale: 1.08;
+  }
+  .nezka-item {
+    transition: translate 300ms var(--ease-out-expo);
+  }
+  .nezka-item:nth-child(even) {
+    translate: 0 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The authored moment: the headline lands, the mascots rise and the red wave sweeps in. */
+    .hero-line {
+      animation: rise-in 800ms var(--ease-out-expo) both;
+      animation-delay: calc(var(--i) * 90ms);
+    }
+    .hero-copy {
+      animation: rise-in 800ms var(--ease-out-expo) 260ms both;
+    }
+    .hero-mascots {
+      animation: rise-in 900ms var(--ease-out-expo) 180ms both;
+    }
+    .hero-wave {
+      animation: sweep-in 1100ms var(--ease-out-expo) 120ms both;
+    }
+
+    /* The board fills in row by row as it scrolls into view. */
+    @supports (animation-timeline: view()) {
+      .board-row {
+        animation: row-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+    }
+  }
+</style>

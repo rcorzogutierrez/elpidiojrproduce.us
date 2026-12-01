@@ -21,7 +21,7 @@ const ogImage = url('/og-image.png');
 
 const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'WholesaleStore',
+  '@type': ['WholesaleStore', 'LocalBusiness'],
   '@id': `${business.url}/#business`,
   name: business.name,
   description: m.home.description,
@@ -30,6 +30,8 @@ const structuredData = {
   image: ogImage,
   email: business.email,
   telephone: '+1-305-324-5556',
+  faxNumber: '+1-305-324-5771',
+  hasMap: business.mapsHref,
   address: {
     '@type': 'PostalAddress',
     streetAddress: business.street,
@@ -44,6 +46,7 @@ const structuredData = {
       '@type': 'ContactPoint',
       telephone: '+1-305-525-1260',
       contactType: 'sales',
+      name: 'Elpidio Rodríguez',
       availableLanguage: ['Spanish', 'English'],
     },
   ],
@@ -56,6 +59,7 @@ const structuredData = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <Font cssVariable="--font-figtree" preload />
+    <Font cssVariable="--font-saira" preload />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -88,7 +92,6 @@ const structuredData = {
       class="sr-only z-50 rounded-lg bg-white px-4 py-3 font-bold text-brand-600 shadow focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >{m.skip}</a
     >
-    <div class="brand-rule" aria-hidden="true"></div>
     <Header lang={lang} route={route} />
     <main id="main" class="flex-1">
       <slot />

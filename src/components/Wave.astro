@@ -1,0 +1,67 @@
+---
+/**
+ * The red ribbon wave from the business card: wine, deep red and red layers with a thin gold
+ * highlight. "rise" sweeps up from the left (hero bottom); "fall" is the same wave flipped, to
+ * open a red section.
+ */
+interface Props {
+  direction?: 'rise' | 'fall';
+  class?: string;
+}
+
+const { direction = 'rise', class: className } = Astro.props;
+---
+
+<svg
+  class:list={['wave block w-full', direction === 'fall' && '-scale-y-100', className]}
+  viewBox="0 0 1440 160"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path
+    class="wave-layer wave-back"
+    fill="var(--color-wine)"
+    d="M-120 120 C 260 150, 620 40, 980 30 S 1460 20, 1560 0 L 1560 160 L -120 160 Z"></path>
+  <path
+    class="wave-layer wave-mid"
+    fill="var(--color-red-deep)"
+    d="M-120 135 C 300 155, 660 70, 1010 55 S 1450 45, 1560 25 L 1560 160 L -120 160 Z"></path>
+  <path
+    class="wave-layer wave-gold"
+    fill="none"
+    stroke="var(--color-gold-300)"
+    stroke-width="3"
+    d="M-120 146 C 320 160, 690 92, 1030 78 S 1450 68, 1560 50"></path>
+  <path
+    class="wave-layer wave-front"
+    fill="var(--color-accent-600)"
+    d="M-120 150 C 330 165, 700 100, 1040 86 S 1450 76, 1560 58 L 1560 160 L -120 160 Z"></path>
+</svg>
+
+<style>
+  .wave {
+    height: clamp(4.5rem, 10vw, 9rem);
+    overflow: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      /* While the page scrolls, the ribbons drift at different speeds. */
+      .wave-layer {
+        animation: drift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 120vh;
+      }
+      .wave-back {
+        --drift: -5%;
+      }
+      .wave-mid {
+        --drift: -3%;
+      }
+      .wave-gold,
+      .wave-front {
+        --drift: -1.5%;
+      }
+    }
+  }
+</style>
