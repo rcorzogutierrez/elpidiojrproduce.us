@@ -21,6 +21,8 @@ export const business = {
   url: 'https://elpidiojrproduce.us',
   /** One-line address, as shown on the site. */
   address: '5400 NW 32nd Court, Miami, FL 33142',
+  /** Year the business started, from Rafa. */
+  founded: 2003,
   mapsEmbed: 'https://www.google.com/maps?q=5400+NW+32nd+Ct,+Miami,+FL+33142&z=15&output=embed',
 } as const;
 
@@ -64,9 +66,10 @@ const es = {
   home: {
     title: 'Elpidio Jr. Produce Co. | Frutas, vegetales y víveres al por mayor en Miami',
     description:
-      'Mayorista de produce en Miami, Florida: lechugas, cilantro, hierbas, vegetales, viandas y frutas para bodegas, mercados y restaurantes. Llame al 305-324-5556.',
+      'Mayorista de produce en Miami desde 2003, con entrega en todo Miami-Dade: lechugas, cilantro, hierbas, vegetales, viandas y frutas para bodegas, mercados y restaurantes. Llame al 305-324-5556.',
     h1: ['Frutas, vegetales', 'y víveres', 'al por mayor'],
-    lead: 'Produce fresco para bodegas, mercados y restaurantes de Miami y el sur de la Florida, por caja.',
+    lead: 'Produce fresco para bodegas, mercados y restaurantes, por caja.',
+    motto: ['¡Calidad y confianza desde 2003!', '¡Entregamos en todo Miami-Dade!'],
     whatsapp: 'WhatsApp',
     call: 'Llamar',
     catalog: 'Ver el produce',
@@ -78,13 +81,13 @@ const es = {
     boardAll: 'Ver todo el produce',
     aboutTitle: 'Un negocio familiar de Miami',
     about: [
-      'Elpidio Jr. Produce Co. es un distribuidor mayorista de produce en Miami. Abastecemos a bodegas, mercados, fruterías y restaurantes con lechugas, hierbas, vegetales, viandas y frutas.',
+      'Elpidio Jr. Produce Co. es un distribuidor mayorista de produce en Miami desde 2003. Abastecemos a bodegas, mercados, fruterías y restaurantes con lechugas, hierbas, vegetales, viandas y frutas.',
       'Le atendemos en español y en inglés, con precios por caja y trato directo.',
     ],
     why: [
       'Atención en español e inglés',
       'Precios de mayorista por caja',
-      'Entrega en Miami y alrededores',
+      'Entregamos en todo Miami-Dade',
       'Cotizaciones por teléfono y WhatsApp',
     ],
     nezkaTitle: 'También: víveres de nuestra marca Nezka',
@@ -103,7 +106,7 @@ const es = {
     address: 'Dirección',
     directions: 'Cómo llegar',
     mapTitle: 'Mapa: 5400 NW 32nd Court, Miami',
-    area: 'Miami y el sur de la Florida',
+    area: 'Entregamos en todo Miami-Dade',
     cardTagline: 'Wholesale Fruits, Vegetables & Groceries',
   },
   catalog: {
@@ -149,7 +152,7 @@ const es = {
     supplies: 'Desechables',
   } satisfies Record<Category, string>,
   footer: {
-    tagline: 'Frutas, vegetales y víveres al por mayor en Miami, Florida.',
+    tagline: 'Calidad y confianza desde 2003. Entregamos en todo Miami-Dade.',
     rights: 'Todos los derechos reservados.',
   },
 };
@@ -170,9 +173,10 @@ const en: typeof es = {
   home: {
     title: 'Elpidio Jr. Produce Co. | Wholesale Fruits, Vegetables & Groceries in Miami',
     description:
-      'Wholesale produce in Miami, Florida: lettuce, cilantro, herbs, vegetables, roots and fruits for bodegas, markets and restaurants. Call 305-324-5556.',
+      'Wholesale produce in Miami since 2003, delivering to all of Miami-Dade: lettuce, cilantro, herbs, vegetables, roots and fruits for bodegas, markets and restaurants. Call 305-324-5556.',
     h1: ['Wholesale fruits,', 'vegetables', '& groceries'],
-    lead: 'Fresh produce for bodegas, markets and restaurants across Miami and South Florida, by the case.',
+    lead: 'Fresh produce for bodegas, markets and restaurants, by the case.',
+    motto: ['Trust & Quality Since 2003!', 'Delivering to all of Miami-Dade!'],
     whatsapp: 'WhatsApp',
     call: 'Call',
     catalog: 'See our produce',
@@ -184,13 +188,13 @@ const en: typeof es = {
     boardAll: 'See all produce',
     aboutTitle: 'A Miami family business',
     about: [
-      'Elpidio Jr. Produce Co. is a wholesale produce distributor in Miami. We supply bodegas, markets, fruit stands and restaurants with lettuce, herbs, vegetables, roots and fruits.',
+      'Elpidio Jr. Produce Co. is a wholesale produce distributor in Miami since 2003. We supply bodegas, markets, fruit stands and restaurants with lettuce, herbs, vegetables, roots and fruits.',
       'We serve you in English and Spanish, with case pricing and direct service.',
     ],
     why: [
       'Service in English and Spanish',
       'Wholesale prices by the case',
-      'Delivery in Miami and nearby',
+      'Delivering to all of Miami-Dade',
       'Quotes by phone and WhatsApp',
     ],
     nezkaTitle: 'Also: groceries from our Nezka brand',
@@ -209,7 +213,7 @@ const en: typeof es = {
     address: 'Address',
     directions: 'Get directions',
     mapTitle: 'Map: 5400 NW 32nd Court, Miami',
-    area: 'Miami and South Florida',
+    area: 'Delivering to all of Miami-Dade',
     cardTagline: 'Wholesale Fruits, Vegetables & Groceries',
   },
   catalog: {
@@ -255,7 +259,7 @@ const en: typeof es = {
     supplies: 'Disposables',
   },
   footer: {
-    tagline: 'Wholesale fruits, vegetables and groceries in Miami, Florida.',
+    tagline: 'Trust & quality since 2003. Delivering to all of Miami-Dade.',
     rights: 'All rights reserved.',
   },
 };
