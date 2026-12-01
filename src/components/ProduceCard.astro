@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import type { ProduceItem } from '../produce';
+import { produceStyle } from './produce-style';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  item: ProduceItem;
+  lang: Lang;
+}
+
+const { item, lang } = Astro.props;
+const m = t(lang);
+const style = produceStyle[item.category];
+const Icon = style.icon;
+const searchText = [item.name.es, item.name.en, m.produceCategories[item.category]]
+  .join(' ')
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/\p{Diacritic}/gu, '');
+---
+
+<li
+  class="product flex flex-col rounded-2xl border border-line bg-white p-3 sm:p-4"
+  data-category={item.category}
+  data-search={searchText}
+>
+  <div
+    class="grid h-28 place-items-center overflow-hidden rounded-xl sm:h-36"
+    style={`background:${style.tile};color:${style.fg}`}
+  >
+    {
+      item.image ? (
+        <Image
+          src={item.image}
+          alt=""
+          height={144}
+          densities={[1, 2]}
+          format="webp"
+          loading="lazy"
+          class="h-full w-full object-cover"
+        />
+      ) : (
+        <Icon aria-hidden="true" class="size-12 sm:size-14" stroke-width={1.5} />
+      )
+    }
+  </div>
+  <h3 class="mt-3 leading-snug font-bold">{item.name[lang]}</h3>
+  <p class="mt-auto pt-1 text-sm text-ink-muted">{m.produceCategories[item.category]}</p>
+</li>

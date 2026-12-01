@@ -1,0 +1,353 @@
+[
+ {
+  "id": "lechuga-romana",
+  "category": "greens",
+  "name": {
+   "es": "Lechuga romana",
+   "en": "Romaine lettuce"
+  },
+  "featured": true
+ },
+ {
+  "id": "lechuga-iceberg",
+  "category": "greens",
+  "name": {
+   "es": "Lechuga iceberg",
+   "en": "Iceberg lettuce"
+  },
+  "featured": true
+ },
+ {
+  "id": "lechuga-verde",
+  "category": "greens",
+  "name": {
+   "es": "Lechuga de hoja verde",
+   "en": "Green leaf lettuce"
+  },
+  "featured": false
+ },
+ {
+  "id": "espinaca",
+  "category": "greens",
+  "name": {
+   "es": "Espinaca",
+   "en": "Spinach"
+  },
+  "featured": true
+ },
+ {
+  "id": "repollo",
+  "category": "greens",
+  "name": {
+   "es": "Repollo (col)",
+   "en": "Green cabbage"
+  },
+  "featured": true
+ },
+ {
+  "id": "repollo-morado",
+  "category": "greens",
+  "name": {
+   "es": "Repollo morado",
+   "en": "Red cabbage"
+  },
+  "featured": false
+ },
+ {
+  "id": "berro",
+  "category": "greens",
+  "name": {
+   "es": "Berro",
+   "en": "Watercress"
+  },
+  "featured": false
+ },
+ {
+  "id": "cilantro",
+  "category": "herbs",
+  "name": {
+   "es": "Cilantro",
+   "en": "Cilantro"
+  },
+  "featured": true
+ },
+ {
+  "id": "culantro",
+  "category": "herbs",
+  "name": {
+   "es": "Culantro (recao)",
+   "en": "Culantro (recao)"
+  },
+  "featured": true
+ },
+ {
+  "id": "perejil",
+  "category": "herbs",
+  "name": {
+   "es": "Perejil",
+   "en": "Parsley"
+  },
+  "featured": true
+ },
+ {
+  "id": "cebollino",
+  "category": "herbs",
+  "name": {
+   "es": "Cebollino",
+   "en": "Green onions"
+  },
+  "featured": false
+ },
+ {
+  "id": "hierbabuena",
+  "category": "herbs",
+  "name": {
+   "es": "Hierbabuena",
+   "en": "Mint"
+  },
+  "featured": false
+ },
+ {
+  "id": "albahaca",
+  "category": "herbs",
+  "name": {
+   "es": "Albahaca",
+   "en": "Basil"
+  },
+  "featured": false
+ },
+ {
+  "id": "tomate",
+  "category": "vegetables",
+  "name": {
+   "es": "Tomate",
+   "en": "Tomatoes"
+  },
+  "featured": true
+ },
+ {
+  "id": "tomate-pera",
+  "category": "vegetables",
+  "name": {
+   "es": "Tomate pera",
+   "en": "Roma tomatoes"
+  },
+  "featured": false
+ },
+ {
+  "id": "cebolla-blanca",
+  "category": "vegetables",
+  "name": {
+   "es": "Cebolla blanca",
+   "en": "White onions"
+  },
+  "featured": true
+ },
+ {
+  "id": "cebolla-roja",
+  "category": "vegetables",
+  "name": {
+   "es": "Cebolla morada",
+   "en": "Red onions"
+  },
+  "featured": false
+ },
+ {
+  "id": "aji-cachucha",
+  "category": "vegetables",
+  "name": {
+   "es": "Ají cachucha",
+   "en": "Cachucha peppers"
+  },
+  "featured": false
+ },
+ {
+  "id": "pimiento-verde",
+  "category": "vegetables",
+  "name": {
+   "es": "Pimiento verde",
+   "en": "Green bell peppers"
+  },
+  "featured": true
+ },
+ {
+  "id": "pepino",
+  "category": "vegetables",
+  "name": {
+   "es": "Pepino",
+   "en": "Cucumbers"
+  },
+  "featured": false
+ },
+ {
+  "id": "ajo",
+  "category": "vegetables",
+  "name": {
+   "es": "Ajo",
+   "en": "Garlic"
+  },
+  "featured": false
+ },
+ {
+  "id": "calabacin",
+  "category": "vegetables",
+  "name": {
+   "es": "Calabacín",
+   "en": "Zucchini"
+  },
+  "featured": false
+ },
+ {
+  "id": "maiz",
+  "category": "vegetables",
+  "name": {
+   "es": "Maíz (elote)",
+   "en": "Corn"
+  },
+  "featured": false
+ },
+ {
+  "id": "yuca",
+  "category": "roots",
+  "name": {
+   "es": "Yuca",
+   "en": "Yuca (cassava)"
+  },
+  "featured": true
+ },
+ {
+  "id": "malanga",
+  "category": "roots",
+  "name": {
+   "es": "Malanga",
+   "en": "Malanga"
+  },
+  "featured": true
+ },
+ {
+  "id": "boniato",
+  "category": "roots",
+  "name": {
+   "es": "Boniato",
+   "en": "Boniato (sweet potato)"
+  },
+  "featured": false
+ },
+ {
+  "id": "name",
+  "category": "roots",
+  "name": {
+   "es": "Ñame",
+   "en": "Name (yam)"
+  },
+  "featured": false
+ },
+ {
+  "id": "papa",
+  "category": "roots",
+  "name": {
+   "es": "Papa",
+   "en": "Potatoes"
+  },
+  "featured": false
+ },
+ {
+  "id": "platano-verde",
+  "category": "roots",
+  "name": {
+   "es": "Plátano verde",
+   "en": "Green plantains"
+  },
+  "featured": true
+ },
+ {
+  "id": "platano-maduro",
+  "category": "roots",
+  "name": {
+   "es": "Plátano maduro",
+   "en": "Ripe plantains"
+  },
+  "featured": false
+ },
+ {
+  "id": "calabaza",
+  "category": "roots",
+  "name": {
+   "es": "Calabaza",
+   "en": "Calabaza (pumpkin)"
+  },
+  "featured": false
+ },
+ {
+  "id": "limon",
+  "category": "fruits",
+  "name": {
+   "es": "Limón",
+   "en": "Limes"
+  },
+  "featured": true
+ },
+ {
+  "id": "aguacate",
+  "category": "fruits",
+  "name": {
+   "es": "Aguacate",
+   "en": "Avocados"
+  },
+  "featured": true
+ },
+ {
+  "id": "mango",
+  "category": "fruits",
+  "name": {
+   "es": "Mango",
+   "en": "Mangos"
+  },
+  "featured": false
+ },
+ {
+  "id": "papaya",
+  "category": "fruits",
+  "name": {
+   "es": "Papaya (fruta bomba)",
+   "en": "Papaya"
+  },
+  "featured": false
+ },
+ {
+  "id": "pina",
+  "category": "fruits",
+  "name": {
+   "es": "Piña",
+   "en": "Pineapples"
+  },
+  "featured": false
+ },
+ {
+  "id": "guayaba",
+  "category": "fruits",
+  "name": {
+   "es": "Guayaba",
+   "en": "Guavas"
+  },
+  "featured": false
+ },
+ {
+  "id": "guineo",
+  "category": "fruits",
+  "name": {
+   "es": "Guineo",
+   "en": "Bananas"
+  },
+  "featured": false
+ },
+ {
+  "id": "naranja-agria",
+  "category": "fruits",
+  "name": {
+   "es": "Naranja agria",
+   "en": "Sour oranges"
+  },
+  "featured": false
+ }
+]

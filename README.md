@@ -1,8 +1,9 @@
 # elpidiojrproduce.us
 
 Página web pública de **Elpidio Jr. Produce Co.** (Miami, FL), en español (por defecto) e inglés.
+El contenido principal es el **produce fresco**. Los víveres Nezka van en una sección aparte.
 
-- **Astro 5** genera páginas HTML estáticas (`/`, `/productos`, `/en`, `/en/products`).
+- **Astro 5** genera páginas HTML estáticas: `/` (inicio), `/productos` (produce), `/nezka` (víveres Nezka) y las mismas en inglés bajo `/en`.
 - **Tailwind v4**, tipografía Figtree e iconos Lucide, con la misma marca que la app Nezka.
 - **Firebase Hosting**, proyecto `web-elpidiojrproduce` (plan gratis).
 
@@ -19,12 +20,15 @@ npm run check    # revisa tipos y construye en dist/
 | Qué | Archivo |
 | --- | --- |
 | Textos en español e inglés, teléfono, dirección y correo | `src/i18n.ts` |
-| Productos (nombre ES/EN, categoría, tamaño, caja) | `src/data/products.json` |
-| Fotos de producto (`<Ref>.png`, fondo blanco) | `src/assets/products/` |
+| Produce (nombre ES/EN, categoría, `featured` = sale en el inicio) | `src/data/produce.json` |
+| Fotos de produce (`<id>.jpg/png/webp`, opcional; sin foto se muestra un icono) | `src/assets/produce/` |
+| Productos Nezka (nombre ES/EN, categoría, tamaño, caja) | `src/data/products.json` |
+| Fotos Nezka (`<Ref>.png`, fondo blanco) | `src/assets/products/` |
 | Colores y estilos compartidos | `src/styles/global.css` |
 | Páginas | `src/views/Home.astro`, `src/views/Catalog.astro` |
 
-Para agregar un producto: añade su fila a `products.json` con su Ref. y pon la foto como
+Para agregar produce, añade una fila a `produce.json` con un `id` sin acentos (por ejemplo `lechuga-romana`). Si tiene foto, guárdala como `src/assets/produce/<id>.jpg`.
+Para agregar un producto Nezka, añade su fila a `products.json` con su Ref. y pon la foto como
 `src/assets/products/<Ref>.png`. Astro la convierte a WebP en el tamaño justo. La página no muestra precios.
 
 ## SEO
