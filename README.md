@@ -3,7 +3,7 @@
 Página web pública de **Elpidio Jr. Produce Co.** (Miami, FL), en español (por defecto) e inglés.
 El contenido principal es el **produce fresco**. Los víveres Nezka van en una sección aparte.
 
-- **Astro 5** genera páginas HTML estáticas: `/` (inicio), `/productos` (produce), `/nezka` (víveres Nezka) y las mismas en inglés bajo `/en`.
+- **Astro 7.4.13** genera páginas HTML estáticas: `/` (inicio), `/productos` (produce), `/nezka` (víveres Nezka) y las mismas en inglés bajo `/en`.
 - **Tailwind v4**, tipografía Figtree e iconos Lucide, con la misma marca que la app Nezka.
 - **Firebase Hosting**, proyecto `web-elpidiojrproduce` (plan gratis).
 
@@ -20,16 +20,23 @@ npm run check    # revisa tipos y construye en dist/
 | Qué | Archivo |
 | --- | --- |
 | Textos en español e inglés, teléfono, dirección y correo | `src/i18n.ts` |
-| Produce (nombre ES/EN, categoría, `featured` = sale en el inicio) | `src/data/produce.json` |
-| Fotos de produce (`<id>.jpg/png/webp`, opcional; sin foto se muestra un icono) | `src/assets/produce/` |
+| Produce (nombre ES/EN, categoría, `featured` = sale en el inicio, `image` opcional) | `src/data/produce.json` |
+| Fotos de produce (sin foto se muestra un icono) | `src/assets/produce/` |
 | Productos Nezka (nombre ES/EN, categoría, tamaño, caja) | `src/data/products.json` |
 | Fotos Nezka (`<Ref>.png`, fondo blanco) | `src/assets/products/` |
 | Colores y estilos compartidos | `src/styles/global.css` |
 | Páginas | `src/views/Home.astro`, `src/views/Catalog.astro` |
 
-Para agregar produce, añade una fila a `produce.json` con un `id` sin acentos (por ejemplo `lechuga-romana`). Si tiene foto, guárdala como `src/assets/produce/<id>.jpg`.
+Para agregar produce, añade una fila a `produce.json` con un `id` sin acentos (por ejemplo `lechuga-romana`). Si tiene foto, guárdala en `src/assets/produce/` y añade `"image": "../assets/produce/<archivo>.jpg"` a su fila.
 Para agregar un producto Nezka, añade su fila a `products.json` con su Ref. y pon la foto como
 `src/assets/products/<Ref>.png`. Astro la convierte a WebP en el tamaño justo. La página no muestra precios.
+
+## Astro
+
+- Los productos son **colecciones de contenido** (`src/content.config.ts`, cargador `file()`), así que el build revisa cada fila: si falta un nombre, la categoría no existe o la foto no está, se detiene con un error claro.
+- **Fuentes**: Figtree se sirve desde `src/assets/fonts` con la API de fuentes de Astro, que precarga los archivos y ajusta una fuente de respaldo con las mismas medidas, para que el texto no salte al cargar.
+- **Precarga de páginas** (`prefetch`): al pasar el ratón o tocar un enlace, la página siguiente ya está descargada.
+- **Transiciones de vista** nativas entre páginas (`@view-transition`), sin JavaScript extra.
 
 ## SEO
 

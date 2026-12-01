@@ -17,6 +17,8 @@ export const business = {
   mapsHref:
     'https://www.google.com/maps/search/?api=1&query=5400+NW+32nd+Ct,+Miami,+FL+33142',
   url: 'https://elpidiojrproduce.us',
+  /** One-line address, as shown on the site. */
+  address: '5400 NW 32nd Ct., Miami, FL 33142',
 } as const;
 
 /** Fresh produce groups, in the order shown on the site. */

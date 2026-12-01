@@ -1,27 +1,14 @@
-import type { ImageMetadata } from 'astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import data from './data/produce.json';
-import type { ProduceCategory } from './i18n';
 
-export interface ProduceItem {
-  id: string;
-  category: ProduceCategory;
-  name: { es: string; en: string };
-  featured: boolean;
-  /** Photo at src/assets/produce/<id>.(png|jpg|webp), when there is one. */
-  image?: ImageMetadata;
-}
+export type ProduceItem = CollectionEntry<'produce'>['data'] & { id: string };
 
-const images = import.meta.glob<{ default: ImageMetadata }>('./assets/produce/*.{png,jpg,jpeg,webp}', {
-  eager: true,
-});
-const photoFor = (id: string) =>
-  Object.entries(images).find(([path]) => path.replace(/^.*\/|\.\w+$/g, '') === id)?.[1].default;
+/** Position of each item in produce.json, so the site keeps the file's order. */
+const order = new Map(data.map((p, i) => [p.id, i]));
 
 /** The produce list, in the order of src/data/produce.json. */
-export const produce: ProduceItem[] = data.map((p) => ({
-  ...p,
-  category: p.category as ProduceCategory,
-  image: photoFor(p.id),
-}));
+export const produce: ProduceItem[] = (await getCollection('produce'))
+  .map((e) => ({ ...e.data, id: e.id }))
+  .sort((a, b) => order.get(a.id)! - order.get(b.id)!);
 
 export const featuredProduce = produce.filter((p) => p.featured);

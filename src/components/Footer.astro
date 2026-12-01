@@ -16,20 +16,13 @@ const year = new Date().getFullYear();
       <p class="text-base font-bold text-white">{business.name}</p>
       <p class="mt-1">{m.footer.tagline}</p>
       <address class="mt-3 not-italic">
-        {business.street}, {business.city}, {business.region}
-        {business.postalCode}<br />
-        <a class="underline-offset-4 hover:underline" href={business.phoneHref}>{business.phone}</a>
-        ·
-        <a class="underline-offset-4 hover:underline" href={`mailto:${business.email}`}>{business.email}</a>
+        {business.address}<br />
+        <a class="underline-offset-4 hover:underline" href={business.phoneHref}>{business.phone}</a>{' · '}<a class="underline-offset-4 hover:underline" href={`mailto:${business.email}`}>{business.email}</a>
       </address>
     </div>
     <div class="sm:text-end">
       <p class="font-semibold text-white">
-        <a class="underline-offset-4 hover:underline" href={routes.products[lang]}>{m.nav.products}</a>
-        ·
-        <a class="underline-offset-4 hover:underline" href={routes.nezka[lang]}>{m.nav.nezka}</a>
-        ·
-        <a
+        <a class="underline-offset-4 hover:underline" href={routes.products[lang]}>{m.nav.products}</a>{' · '}<a class="underline-offset-4 hover:underline" href={routes.nezka[lang]}>{m.nav.nezka}</a>{' · '}<a
           class="underline-offset-4 hover:underline"
           href={lang === 'es' ? routes.home.en : routes.home.es}
           hreflang={lang === 'es' ? 'en' : 'es'}
