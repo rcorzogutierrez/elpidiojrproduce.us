@@ -64,10 +64,10 @@ const es = {
     otherLangShort: 'EN',
   },
   home: {
-    title: 'Elpidio Jr. Produce Co. | Frutas, vegetales y víveres al por mayor en Miami',
+    title: 'Mayoristas de frutas, vegetales y víveres en Miami | Elpidio Jr. Produce Co.',
     description:
-      'Mayorista de produce en Miami desde 2003, con entrega en todo Miami-Dade: lechugas, cilantro, hierbas, vegetales, viandas y frutas para bodegas, mercados y restaurantes. Llame al 305-324-5556.',
-    h1: ['Produce fresco', 'al por mayor'],
+      'Mayoristas de frutas, vegetales y víveres en Miami desde 2003, con entrega en todo Miami-Dade: lechugas, cilantro, hierbas, vegetales, viandas y frutas para bodegas, mercados y restaurantes. Llame al 305-324-5556.',
+    h1: ['Mayoristas de frutas,', 'vegetales y víveres', 'en Miami'],
     motto: ['Calidad y confianza desde 2003.', 'Entregamos en todo Miami-Dade.'],
     whatsapp: 'WhatsApp',
     call: 'Llamar',
@@ -163,10 +163,10 @@ const en: typeof es = {
     otherLangShort: 'ES',
   },
   home: {
-    title: 'Elpidio Jr. Produce Co. | Wholesale Fruits, Vegetables & Groceries in Miami',
+    title: 'Wholesale Fruits, Vegetables & Groceries in Miami | Elpidio Jr. Produce Co.',
     description:
-      'Wholesale produce in Miami since 2003, delivering to all of Miami-Dade: lettuce, cilantro, herbs, vegetables, roots and fruits for bodegas, markets and restaurants. Call 305-324-5556.',
-    h1: ['Wholesale', 'fresh produce'],
+      'Wholesale fruits, vegetables and groceries in Miami since 2003, delivering to all of Miami-Dade: lettuce, cilantro, herbs, vegetables, roots and fruits for bodegas, markets and restaurants. Call 305-324-5556.',
+    h1: ['Wholesale fruits,', 'vegetables & groceries', 'in Miami'],
     motto: ['Trust & quality since 2003.', 'Delivering to all of Miami-Dade.'],
     whatsapp: 'WhatsApp',
     call: 'Call',
