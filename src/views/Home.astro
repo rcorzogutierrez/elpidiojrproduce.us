@@ -1,12 +1,14 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowRight, Carrot, Check, Cookie, MessageCircle, Package, ShoppingBasket } from '@lucide/astro';
+import { ArrowRight, Check, MessageCircle } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
-import ProductCard from '../components/ProductCard.astro';
+import ProduceCard from '../components/ProduceCard.astro';
+import { produceStyle } from '../components/produce-style';
 import mascots from '../assets/brand/mascots.png';
-import { featured } from '../products';
-import { business, routes, t, type Lang } from '../i18n';
+import { featuredProduce, produce } from '../produce';
+import { featured as nezkaFeatured } from '../products';
+import { business, produceCategories, routes, t, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -16,7 +18,13 @@ const { lang } = Astro.props;
 const m = t(lang);
 const h = m.home;
 const aboutId = lang === 'es' ? 'nosotros' : 'about';
-const offerIcons = [Carrot, Cookie, ShoppingBasket, Package];
+const categoryCards = produceCategories.map((id) => ({
+  id,
+  label: m.produceCategories[id],
+  text: h.offer[id],
+  count: produce.filter((p) => p.category === id).length,
+  style: produceStyle[id],
+}));
 ---
 
 <Base lang={lang} route="home" title={h.title} description={h.description}>
@@ -30,7 +38,7 @@ const offerIcons = [Carrot, Cookie, ShoppingBasket, Package];
         <h1 class="mt-3 text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl lg:text-[3.4rem]">
           {h.h1}
         </h1>
-        <p class="mt-5 max-w-[36ch] text-lg text-brand-100 sm:text-xl">{h.lead}</p>
+        <p class="mt-5 max-w-[40ch] text-lg text-brand-100 sm:text-xl">{h.lead}</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href={business.whatsappHref} class="btn btn-fresh" rel="noopener" target="_blank">
             <MessageCircle aria-hidden="true" />
@@ -69,18 +77,30 @@ const offerIcons = [Carrot, Cookie, ShoppingBasket, Package];
   <section aria-labelledby="offer-title" class="py-16 sm:py-20">
     <div class="wrap">
       <p class="eyebrow text-accent-600">{h.offerEyebrow}</p>
-      <h2 id="offer-title" class="section-title max-w-[22ch]">{h.offerTitle}</h2>
-      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <h2 id="offer-title" class="section-title max-w-[24ch]">{h.offerTitle}</h2>
+      <p class="mt-2 text-ink-muted">{h.offerLead}</p>
+      <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {
-          h.offer.map((o, i) => {
-            const Icon = offerIcons[i]!;
+          categoryCards.map((c) => {
+            const Icon = c.style.icon;
             return (
-              <li class="rounded-2xl border border-line bg-white p-6">
-                <span class="grid size-12 place-items-center rounded-xl bg-fresh-50 text-fresh-700">
-                  <Icon aria-hidden="true" class="size-6" />
-                </span>
-                <h3 class="mt-4 text-lg font-bold">{o.title}</h3>
-                <p class="mt-2 text-ink-muted">{o.text}</p>
+              <li>
+                <a
+                  href={`${routes.products[lang]}?c=${c.id}`}
+                  class="group flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition-colors hover:border-fresh-600"
+                >
+                  <span
+                    class="grid size-14 place-items-center rounded-xl"
+                    style={`background:${c.style.tile};color:${c.style.fg}`}
+                  >
+                    <Icon aria-hidden="true" class="size-7" />
+                  </span>
+                  <span class="mt-4 flex items-center gap-1 text-lg font-bold group-hover:text-fresh-700">
+                    {c.label}
+                    <ArrowRight aria-hidden="true" class="size-4" />
+                  </span>
+                  <span class="mt-2 text-ink-muted">{c.text}</span>
+                </a>
               </li>
             );
           })
@@ -89,7 +109,26 @@ const offerIcons = [Carrot, Cookie, ShoppingBasket, Package];
     </div>
   </section>
 
-  <section id={aboutId} aria-labelledby="about-title" class="border-y border-line bg-white py-16 sm:py-20">
+  <section aria-labelledby="featured-title" class="border-y border-line bg-white py-16 sm:py-20">
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="eyebrow text-accent-600">{h.featuredEyebrow}</p>
+          <h2 id="featured-title" class="section-title">{h.featuredTitle}</h2>
+          <p class="mt-2 text-ink-muted">{h.featuredLead}</p>
+        </div>
+        <a href={routes.products[lang]} class="btn btn-outline">
+          <span>{h.allProducts}</span>
+          <ArrowRight aria-hidden="true" />
+        </a>
+      </div>
+      <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+        {featuredProduce.map((p) => <ProduceCard item={p} lang={lang} />)}
+      </ul>
+    </div>
+  </section>
+
+  <section id={aboutId} aria-labelledby="about-title" class="py-16 sm:py-20">
     <div class="wrap grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
       <div>
         <p class="eyebrow text-accent-600">{h.aboutEyebrow}</p>
@@ -112,22 +151,36 @@ const offerIcons = [Carrot, Cookie, ShoppingBasket, Package];
     </div>
   </section>
 
-  <section aria-labelledby="featured-title" class="py-16 sm:py-20">
+  <section aria-labelledby="nezka-title" class="pb-16 sm:pb-20">
     <div class="wrap">
-      <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="grid gap-8 rounded-3xl border border-line bg-white p-6 sm:p-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
         <div>
-          <p class="eyebrow text-accent-600">{h.featuredEyebrow}</p>
-          <h2 id="featured-title" class="section-title">{h.featuredTitle}</h2>
-          <p class="mt-2 text-ink-muted">{h.featuredLead}</p>
+          <p class="eyebrow text-accent-600">{h.nezkaEyebrow}</p>
+          <h2 id="nezka-title" class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{h.nezkaTitle}</h2>
+          <p class="mt-3 text-ink-muted">{h.nezkaLead}</p>
+          <a href={routes.nezka[lang]} class="btn btn-outline mt-6">
+            <span>{h.nezkaLink}</span>
+            <ArrowRight aria-hidden="true" />
+          </a>
         </div>
-        <a href={routes.products[lang]} class="btn btn-outline">
-          <span>{h.allProducts}</span>
-          <ArrowRight aria-hidden="true" />
-        </a>
+        <ul class="grid grid-cols-4 gap-2 sm:gap-4" aria-hidden="true">
+          {
+            nezkaFeatured.slice(0, 4).map((p) => (
+              <li class="grid h-24 place-items-center sm:h-36">
+                <Image
+                  src={p.image}
+                  alt=""
+                  height={144}
+                  densities={[1, 2]}
+                  format="webp"
+                  loading="lazy"
+                  class="max-h-full w-auto max-w-full object-contain"
+                />
+              </li>
+            ))
+          }
+        </ul>
       </div>
-      <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {featured.map((p) => <ProductCard product={p} lang={lang} />)}
-      </ul>
     </div>
   </section>
 

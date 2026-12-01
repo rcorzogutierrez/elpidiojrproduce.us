@@ -3,22 +3,30 @@ import { MessageCircle, Search } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import ProductCard from '../components/ProductCard.astro';
+import ProduceCard from '../components/ProduceCard.astro';
 import { products } from '../products';
-import { business, categories, t, type Lang } from '../i18n';
+import { produce } from '../produce';
+import { business, categories, produceCategories, t, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
+  /** "produce" lists fresh produce; "nezka" lists the Nezka groceries. */
+  kind: 'produce' | 'nezka';
 }
 
-const { lang } = Astro.props;
+const { lang, kind } = Astro.props;
 const m = t(lang);
-const p = m.products;
-const counts = Object.fromEntries(
-  categories.map((c) => [c, products.filter((x) => x.category === c).length]),
-);
+const c = m.catalog;
+const p = kind === 'produce' ? m.produce : m.products;
+const items: { category: string }[] = kind === 'produce' ? produce : products;
+const groups = (kind === 'produce' ? produceCategories : categories).map((id) => ({
+  id,
+  label: kind === 'produce' ? m.produceCategories[id as keyof typeof m.produceCategories] : m.categories[id as keyof typeof m.categories],
+  count: items.filter((x) => x.category === id).length,
+}));
 ---
 
-<Base lang={lang} route="products" title={p.title} description={p.description}>
+<Base lang={lang} route={kind === 'produce' ? 'products' : 'nezka'} title={p.title} description={p.description}>
   <section class="border-b border-line bg-white">
     <div class="wrap py-10 sm:py-14">
       <p class="eyebrow text-accent-600">{p.eyebrow}</p>
@@ -30,7 +38,7 @@ const counts = Object.fromEntries(
   <section class="wrap py-8 sm:py-10" aria-label={p.h1}>
     <form id="catalog-filters" class="grid gap-4" role="search" hidden>
       <div class="relative max-w-md">
-        <label for="q" class="mb-1 block text-sm font-semibold">{p.search}</label>
+        <label for="q" class="mb-1 block text-sm font-semibold">{c.search}</label>
         <Search aria-hidden="true" class="pointer-events-none absolute bottom-3.5 left-3.5 size-5 text-ink-muted" />
         <input
           id="q"
@@ -43,18 +51,18 @@ const counts = Object.fromEntries(
         />
       </div>
       <fieldset>
-        <legend class="mb-2 text-sm font-semibold">{p.filter}</legend>
+        <legend class="mb-2 text-sm font-semibold">{c.filter}</legend>
         <div class="flex flex-wrap gap-2">
           <label class="chip">
             <input type="radio" name="category" value="" checked class="sr-only" />
-            <span>{p.all} <span class="count">{products.length}</span></span>
+            <span>{c.all} <span class="count">{items.length}</span></span>
           </label>
           {
-            categories.map((c) => (
+            groups.map((g) => (
               <label class="chip">
-                <input type="radio" name="category" value={c} class="sr-only" />
+                <input type="radio" name="category" value={g.id} class="sr-only" />
                 <span>
-                  {m.categories[c]} <span class="count">{counts[c]}</span>
+                  {g.label} <span class="count">{g.count}</span>
                 </span>
               </label>
             ))
@@ -64,20 +72,24 @@ const counts = Object.fromEntries(
     </form>
 
     <p id="catalog-status" class="mt-6 text-sm font-semibold text-ink-muted" role="status">
-      {p.count(products.length)}
+      {c.count(items.length)}
     </p>
 
     <h2 class="sr-only">{p.h1}</h2>
     <ul id="catalog" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-      {products.map((x) => <ProductCard product={x} lang={lang} />)}
+      {
+        kind === 'produce'
+          ? produce.map((x) => <ProduceCard item={x} lang={lang} />)
+          : products.map((x) => <ProductCard product={x} lang={lang} />)
+      }
     </ul>
 
     <p id="catalog-empty" class="rounded-2xl border border-dashed border-line bg-white p-8 text-center" hidden>
-      {p.empty}
+      {c.empty}
     </p>
 
     <div class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-fresh-50 p-6">
-      <p class="font-semibold">{p.ask}</p>
+      <p class="font-semibold">{c.ask}</p>
       <a href={business.whatsappHref} class="btn btn-fresh" rel="noopener" target="_blank">
         <MessageCircle aria-hidden="true" />
         <span>WhatsApp {business.mobile}</span>
@@ -126,7 +138,7 @@ const counts = Object.fromEntries(
   }
 </style>
 
-<script define:vars={{ countLabels: { one: p.count(1), many: p.count(2).replace('2', '{n}') } }}>
+<script define:vars={{ countLabels: { one: c.count(1), many: c.count(2).replace('2', '{n}') } }}>
   const form = document.getElementById('catalog-filters');
   const items = [...document.querySelectorAll('#catalog .product')];
   const status = document.getElementById('catalog-status');

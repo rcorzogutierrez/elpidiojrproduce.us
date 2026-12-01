@@ -19,6 +19,11 @@ export const business = {
   url: 'https://elpidiojrproduce.us',
 } as const;
 
+/** Fresh produce groups, in the order shown on the site. */
+export const produceCategories = ['greens', 'herbs', 'vegetables', 'roots', 'fruits'] as const;
+export type ProduceCategory = (typeof produceCategories)[number];
+
+/** Nezka grocery groups, in the order shown on the site. */
 export const categories = [
   'snacks',
   'cookies',
@@ -34,6 +39,7 @@ export type Category = (typeof categories)[number];
 export const routes = {
   home: { es: '/', en: '/en' },
   products: { es: '/productos', en: '/en/products' },
+  nezka: { es: '/nezka', en: '/en/nezka' },
 } as const;
 export type RouteKey = keyof typeof routes;
 
@@ -44,50 +50,41 @@ const es = {
     menu: 'Menú',
     home: 'Inicio',
     about: 'Nosotros',
-    products: 'Productos',
+    products: 'Produce',
+    nezka: 'Nezka',
     contact: 'Contacto',
     otherLang: 'English',
     otherLangShort: 'EN',
   },
   home: {
-    title: 'Elpidio Jr. Produce Co. | Mayorista de frutas, vegetales y víveres en Miami',
+    title: 'Elpidio Jr. Produce Co. | Produce fresco al por mayor en Miami',
     description:
-      'Distribuidor mayorista en Miami, Florida: frutas y vegetales frescos, víveres y productos Nezka para bodegas, mercados y restaurantes. Llame o escriba por WhatsApp.',
-    eyebrow: 'Mayorista en Miami, Florida',
-    h1: 'Frutas, vegetales y víveres frescos para su negocio',
-    lead: 'Distribuimos produce fresco y productos Nezka a bodegas, mercados y restaurantes del sur de la Florida.',
+      'Mayorista de produce fresco en Miami, Florida: lechugas, cilantro, hierbas, vegetales, viandas y frutas para bodegas, mercados y restaurantes. Pida su cotización por WhatsApp.',
+    eyebrow: 'Produce fresco al por mayor en Miami',
+    h1: 'Lechugas, hierbas, viandas y frutas frescas para su negocio',
+    lead: 'Abastecemos a bodegas, mercados y restaurantes del sur de la Florida con produce fresco, por caja y a precio de mayorista.',
     whatsapp: 'Escríbanos por WhatsApp',
-    catalog: 'Ver catálogo',
+    catalog: 'Ver el produce',
     facts: [
-      { value: '100+', label: 'productos en catálogo' },
-      { value: 'Nezka', label: 'nuestra marca' },
+      { value: 'Fresco', label: 'produce de temporada' },
+      { value: 'Por caja', label: 'precio de mayorista' },
       { value: 'Miami', label: 'entrega local' },
     ],
-    offerEyebrow: 'Lo que ofrecemos',
-    offerTitle: 'Todo lo que su negocio necesita, de un solo proveedor',
-    offer: [
-      {
-        title: 'Frutas y vegetales frescos',
-        text: 'Produce de temporada, listo para llegar fresco a su tienda.',
-      },
-      {
-        title: 'Productos Nezka',
-        text: 'Snacks, galletas, bebidas, lácteos y despensa con el sabor latino que sus clientes buscan.',
-      },
-      {
-        title: 'Víveres y despensa',
-        text: 'Arroz, pastas, aceites, condimentos, conservas y más, por caja y a precio de mayorista.',
-      },
-      {
-        title: 'Desechables',
-        text: 'Bolsas, bandejas, platos, papel film y artículos de limpieza para el día a día.',
-      },
-    ],
+    offerEyebrow: 'Nuestro produce',
+    offerTitle: 'Lo fresco que su negocio vende todos los días',
+    offerLead: 'Toque una categoría para ver los productos.',
+    offer: {
+      greens: 'Lechugas, espinaca, repollo y más hojas para ensaladas y sándwiches.',
+      herbs: 'Cilantro, culantro, perejil y otras hierbas para sazonar.',
+      vegetables: 'Tomate, cebolla, ají, pepino y los básicos de cada cocina.',
+      roots: 'Yuca, malanga, boniato, plátano y las viandas de siempre.',
+      fruits: 'Limón, aguacate, mango, papaya y frutas tropicales.',
+    } satisfies Record<ProduceCategory, string>,
     aboutEyebrow: 'Nosotros',
     aboutTitle: 'Un negocio familiar al servicio de Miami',
     about: [
-      'Elpidio Jr. Produce Co. es un distribuidor mayorista ubicado en Miami. Abastecemos a bodegas, mercados, fruterías y restaurantes con frutas, vegetales y víveres.',
-      'Trabajamos con nuestra propia marca, Nezka, y con marcas reconocidas de Latinoamérica. Le atendemos en español y en inglés, con precios por caja y un trato directo.',
+      'Elpidio Jr. Produce Co. es un distribuidor mayorista de produce ubicado en Miami. Abastecemos a bodegas, mercados, fruterías y restaurantes con lechugas, hierbas, vegetales, viandas y frutas.',
+      'Le atendemos en español y en inglés, con precios por caja y un trato directo. También distribuimos nuestra propia marca de víveres, Nezka.',
     ],
     whyTitle: 'Por qué trabajar con nosotros',
     why: [
@@ -96,10 +93,14 @@ const es = {
       'Entrega en Miami y sus alrededores',
       'Cotizaciones rápidas por WhatsApp',
     ],
-    featuredEyebrow: 'Catálogo',
-    featuredTitle: 'Algunos de nuestros productos',
-    featuredLead: 'Más de 100 productos en snacks, galletas, bebidas, lácteos, despensa y desechables.',
-    allProducts: 'Ver todos los productos',
+    featuredEyebrow: 'Produce',
+    featuredTitle: 'Lo que más piden nuestros clientes',
+    featuredLead: 'La disponibilidad cambia con la temporada. Escríbanos para la lista del día.',
+    allProducts: 'Ver todo el produce',
+    nezkaEyebrow: 'También distribuimos',
+    nezkaTitle: 'Víveres de nuestra marca Nezka',
+    nezkaLead: 'Snacks, galletas, bebidas, lácteos y despensa con el sabor latino que sus clientes buscan.',
+    nezkaLink: 'Ver productos Nezka',
   },
   contact: {
     eyebrow: 'Contacto',
@@ -114,23 +115,41 @@ const es = {
     area: 'Zona de servicio',
     areaText: 'Miami y el sur de la Florida',
   },
-  products: {
-    title: 'Catálogo de productos | Elpidio Jr. Produce Co.',
-    description:
-      'Catálogo mayorista de Elpidio Jr. Produce Co. en Miami: snacks, galletas, dulces, bebidas, lácteos, despensa y desechables Nezka y otras marcas.',
-    eyebrow: 'Catálogo',
-    h1: 'Nuestros productos',
-    lead: 'Precios por caja según volumen. Escríbanos para recibir la lista de precios actual.',
+  catalog: {
     search: 'Buscar producto',
-    searchPlaceholder: 'Ej. galletas, coco, arroz',
     filter: 'Categoría',
     all: 'Todos',
     count: (n: number) => (n === 1 ? '1 producto' : `${n} productos`),
     empty: 'No encontramos productos con esa búsqueda.',
-    pack: (p: string) => `Caja: ${p}`,
-    ref: 'Ref.',
     ask: '¿No ve lo que busca? Pregúntenos, conseguimos más productos.',
   },
+  produce: {
+    title: 'Produce fresco al por mayor en Miami | Elpidio Jr. Produce Co.',
+    description:
+      'Lechugas, cilantro, culantro, perejil, tomate, cebolla, yuca, malanga, plátano, aguacate y más produce fresco al por mayor en Miami, Florida.',
+    eyebrow: 'Produce fresco',
+    h1: 'Nuestro produce',
+    lead: 'Precios por caja según la temporada y el volumen. Escríbanos para recibir la lista del día.',
+    searchPlaceholder: 'Ej. lechuga, cilantro, yuca',
+  },
+  products: {
+    title: 'Productos Nezka al por mayor | Elpidio Jr. Produce Co.',
+    description:
+      'Víveres Nezka y otras marcas al por mayor en Miami: snacks, galletas, dulces, bebidas, lácteos, despensa y desechables.',
+    eyebrow: 'Víveres',
+    h1: 'Productos Nezka',
+    lead: 'Precios por caja según volumen. Escríbanos para recibir la lista de precios actual.',
+    searchPlaceholder: 'Ej. galletas, coco, arroz',
+    pack: (p: string) => `Caja: ${p}`,
+    ref: 'Ref.',
+  },
+  produceCategories: {
+    greens: 'Hojas verdes',
+    herbs: 'Hierbas',
+    vegetables: 'Vegetales',
+    roots: 'Viandas',
+    fruits: 'Frutas',
+  } satisfies Record<ProduceCategory, string>,
   categories: {
     snacks: 'Snacks',
     cookies: 'Galletas',
@@ -141,7 +160,7 @@ const es = {
     supplies: 'Desechables',
   } satisfies Record<Category, string>,
   footer: {
-    tagline: 'Mayorista de frutas, vegetales y víveres en Miami, Florida.',
+    tagline: 'Produce fresco al por mayor en Miami, Florida.',
     rights: 'Todos los derechos reservados.',
   },
 };
@@ -153,50 +172,41 @@ const en: typeof es = {
     menu: 'Menu',
     home: 'Home',
     about: 'About',
-    products: 'Products',
+    products: 'Produce',
+    nezka: 'Nezka',
     contact: 'Contact',
     otherLang: 'Español',
     otherLangShort: 'ES',
   },
   home: {
-    title: 'Elpidio Jr. Produce Co. | Wholesale Produce & Groceries in Miami',
+    title: 'Elpidio Jr. Produce Co. | Wholesale Fresh Produce in Miami',
     description:
-      'Wholesale distributor in Miami, Florida: fresh fruits and vegetables, groceries and Nezka products for bodegas, markets and restaurants. Call or message us on WhatsApp.',
-    eyebrow: 'Wholesale in Miami, Florida',
-    h1: 'Fresh fruits, vegetables and groceries for your business',
-    lead: 'We supply fresh produce and Nezka products to bodegas, markets and restaurants across South Florida.',
+      'Wholesale fresh produce in Miami, Florida: lettuce, cilantro, herbs, vegetables, roots and fruits for bodegas, markets and restaurants. Ask for a quote on WhatsApp.',
+    eyebrow: 'Wholesale fresh produce in Miami',
+    h1: 'Fresh lettuce, herbs, roots and fruits for your business',
+    lead: 'We supply bodegas, markets and restaurants across South Florida with fresh produce, by the case at wholesale prices.',
     whatsapp: 'Message us on WhatsApp',
-    catalog: 'See the catalog',
+    catalog: 'See our produce',
     facts: [
-      { value: '100+', label: 'products in catalog' },
-      { value: 'Nezka', label: 'our own brand' },
+      { value: 'Fresh', label: 'seasonal produce' },
+      { value: 'By the case', label: 'wholesale prices' },
       { value: 'Miami', label: 'local delivery' },
     ],
-    offerEyebrow: 'What we offer',
-    offerTitle: 'Everything your business needs, from one supplier',
-    offer: [
-      {
-        title: 'Fresh fruits and vegetables',
-        text: 'Seasonal produce, ready to reach your store fresh.',
-      },
-      {
-        title: 'Nezka products',
-        text: 'Snacks, cookies, drinks, dairy and pantry staples with the Latin flavor your customers look for.',
-      },
-      {
-        title: 'Groceries and pantry',
-        text: 'Rice, pasta, oils, seasonings, canned goods and more, by the case at wholesale prices.',
-      },
-      {
-        title: 'Disposables',
-        text: 'Bags, trays, plates, stretch film and cleaning supplies for every day.',
-      },
-    ],
+    offerEyebrow: 'Our produce',
+    offerTitle: 'The fresh items your business sells every day',
+    offerLead: 'Tap a category to see the products.',
+    offer: {
+      greens: 'Lettuce, spinach, cabbage and more greens for salads and sandwiches.',
+      herbs: 'Cilantro, culantro, parsley and other herbs for seasoning.',
+      vegetables: 'Tomatoes, onions, peppers, cucumbers and kitchen basics.',
+      roots: 'Yuca, malanga, boniato, plantains and other Latin roots.',
+      fruits: 'Limes, avocados, mangos, papayas and tropical fruits.',
+    },
     aboutEyebrow: 'About us',
     aboutTitle: 'A family business serving Miami',
     about: [
-      'Elpidio Jr. Produce Co. is a wholesale distributor based in Miami. We supply bodegas, markets, fruit stands and restaurants with fruits, vegetables and groceries.',
-      'We carry our own brand, Nezka, along with well-known Latin American brands. We serve you in English and Spanish, with case pricing and direct service.',
+      'Elpidio Jr. Produce Co. is a wholesale produce distributor based in Miami. We supply bodegas, markets, fruit stands and restaurants with lettuce, herbs, vegetables, roots and fruits.',
+      'We serve you in English and Spanish, with case pricing and direct service. We also carry our own grocery brand, Nezka.',
     ],
     whyTitle: 'Why work with us',
     why: [
@@ -205,10 +215,14 @@ const en: typeof es = {
       'Delivery in Miami and nearby areas',
       'Fast quotes on WhatsApp',
     ],
-    featuredEyebrow: 'Catalog',
-    featuredTitle: 'Some of our products',
-    featuredLead: 'Over 100 products in snacks, cookies, drinks, dairy, pantry and disposables.',
-    allProducts: 'See all products',
+    featuredEyebrow: 'Produce',
+    featuredTitle: 'What our customers order most',
+    featuredLead: 'Availability changes with the season. Message us for the daily list.',
+    allProducts: 'See all produce',
+    nezkaEyebrow: 'We also carry',
+    nezkaTitle: 'Groceries from our Nezka brand',
+    nezkaLead: 'Snacks, cookies, drinks, dairy and pantry staples with the Latin flavor your customers look for.',
+    nezkaLink: 'See Nezka products',
   },
   contact: {
     eyebrow: 'Contact',
@@ -223,22 +237,40 @@ const en: typeof es = {
     area: 'Service area',
     areaText: 'Miami and South Florida',
   },
-  products: {
-    title: 'Product Catalog | Elpidio Jr. Produce Co.',
-    description:
-      'Wholesale catalog of Elpidio Jr. Produce Co. in Miami: Nezka and other brands of snacks, cookies, candy, drinks, dairy, pantry and disposables.',
-    eyebrow: 'Catalog',
-    h1: 'Our products',
-    lead: 'Case prices depend on volume. Message us for the current price list.',
+  catalog: {
     search: 'Search products',
-    searchPlaceholder: 'E.g. cookies, coconut, rice',
     filter: 'Category',
     all: 'All',
     count: (n: number) => (n === 1 ? '1 product' : `${n} products`),
     empty: 'No products match your search.',
+    ask: "Don't see what you need? Ask us, we can source more products.",
+  },
+  produce: {
+    title: 'Wholesale Fresh Produce in Miami | Elpidio Jr. Produce Co.',
+    description:
+      'Lettuce, cilantro, culantro, parsley, tomatoes, onions, yuca, malanga, plantains, avocados and more wholesale fresh produce in Miami, Florida.',
+    eyebrow: 'Fresh produce',
+    h1: 'Our produce',
+    lead: 'Case prices depend on the season and volume. Message us for the daily list.',
+    searchPlaceholder: 'E.g. lettuce, cilantro, yuca',
+  },
+  products: {
+    title: 'Wholesale Nezka Products | Elpidio Jr. Produce Co.',
+    description:
+      'Wholesale Nezka and other grocery brands in Miami: snacks, cookies, candy, drinks, dairy, pantry and disposables.',
+    eyebrow: 'Groceries',
+    h1: 'Nezka products',
+    lead: 'Case prices depend on volume. Message us for the current price list.',
+    searchPlaceholder: 'E.g. cookies, coconut, rice',
     pack: (p: string) => `Case: ${p}`,
     ref: 'Ref.',
-    ask: "Don't see what you need? Ask us, we can source more products.",
+  },
+  produceCategories: {
+    greens: 'Leafy greens',
+    herbs: 'Herbs',
+    vegetables: 'Vegetables',
+    roots: 'Roots & plantains',
+    fruits: 'Fruits',
   },
   categories: {
     snacks: 'Snacks',
@@ -250,7 +282,7 @@ const en: typeof es = {
     supplies: 'Disposables',
   },
   footer: {
-    tagline: 'Wholesale fruits, vegetables and groceries in Miami, Florida.',
+    tagline: 'Wholesale fresh produce in Miami, Florida.',
     rights: 'All rights reserved.',
   },
 };
