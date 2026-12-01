@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowRight, Check, MessageCircle, Phone, Smartphone, MapPin } from '@lucide/astro';
+import { ArrowRight, Check, Leaf, MessageCircle, Phone, Smartphone, MapPin } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import Wave from '../components/Wave.astro';
@@ -24,6 +24,7 @@ const board = produceCategories.map((id) => ({
   items: produce.filter((p) => p.category === id),
   style: produceStyle[id],
 }));
+const ribbon = produce.map((p) => p.name[lang]);
 ---
 
 <Base lang={lang} route="home" title={h.title} description={h.description}>
@@ -55,17 +56,19 @@ const board = produceCategories.map((id) => ({
           </a>
         </div>
       </div>
-      <div class="hero-mascots relative mx-auto w-full max-w-[24rem] self-end md:max-w-[26rem]">
-        <span class="mascot-shadow" aria-hidden="true"></span>
-        <Image
-          src={mascots}
-          alt=""
-          width={360}
-          densities={[1, 1.5]}
-          loading="eager"
-          fetchpriority="high"
-          class="relative h-auto w-full"
-        />
+      <div class="hero-mascots relative mx-auto w-full max-w-[24rem] self-end md:max-w-[28rem]">
+        <div class="mascot-parallax relative">
+          <span class="mascot-shadow" aria-hidden="true"></span>
+          <Image
+            src={mascots}
+            alt=""
+            width={448}
+            densities={[1, 1.6]}
+            loading="eager"
+            fetchpriority="high"
+            class="mascot-float relative h-auto w-full"
+          />
+        </div>
       </div>
     </div>
     <div class="hero-wave -mt-6 sm:-mt-10">
@@ -92,9 +95,24 @@ const board = produceCategories.map((id) => ({
     </ul>
   </div>
 
+  <div class="marquee border-y-4 border-gold-300 bg-red-deep py-3 text-gold-100" aria-hidden="true">
+    {
+      [false, true].map((copy) => (
+        <ul class="marquee-track display text-2xl sm:text-3xl" aria-hidden={copy ? 'true' : undefined}>
+          {ribbon.map((name) => (
+            <li class="flex items-center gap-2.5 whitespace-nowrap">
+              <Leaf aria-hidden="true" class="size-5 text-gold-300" />
+              {name}
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+
   <section aria-labelledby="board-title" class="py-16 sm:py-24">
     <div class="wrap">
-      <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
         <div>
           <h2 id="board-title" class="section-title">{h.boardTitle}</h2>
           <p class="mt-3 max-w-[52ch] text-lg text-ink-muted">{h.boardLead}</p>
@@ -110,7 +128,7 @@ const board = produceCategories.map((id) => ({
           board.map((row, i) => {
             const Icon = row.style.icon;
             return (
-              <li class="board-row grid gap-4 py-6 md:grid-cols-[15rem_1fr_auto] md:items-center" style={`--i:${i}`}>
+              <li class="board-row grid gap-4 py-6 md:grid-cols-[15rem_1fr_auto] md:items-center" data-reveal="left">
                 <h3 class="flex items-center gap-3">
                   <span
                     class="board-icon grid size-14 shrink-0 place-items-center rounded-2xl"
@@ -121,8 +139,11 @@ const board = produceCategories.map((id) => ({
                   <span class="display text-3xl text-brand-600 sm:text-4xl">{row.label}</span>
                 </h3>
                 <ul class="flex flex-wrap gap-2">
-                  {row.items.map((p) => (
-                    <li class="rounded-full border border-line bg-white px-3.5 py-1.5 text-[0.9375rem] font-semibold">
+                  {row.items.map((p, j) => (
+                    <li
+                      data-reveal="pop"
+                      style={`--d:${Math.min(j, 10) + 2}`}
+                      class="chip-item rounded-full border border-line bg-white px-3.5 py-1.5 text-[0.9375rem] font-semibold">
                       {p.name[lang]}
                     </li>
                   ))}
@@ -144,13 +165,13 @@ const board = produceCategories.map((id) => ({
 
   <section id={aboutId} aria-labelledby="about-title" class="bg-white py-16 sm:py-24">
     <div class="wrap grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-start">
-      <div>
+      <div data-reveal>
         <h2 id="about-title" class="section-title">{h.aboutTitle}</h2>
         {h.about.map((p) => <p class="mt-5 max-w-[60ch] text-lg text-ink-muted">{p}</p>)}
         <ul class="mt-8 grid gap-3 sm:grid-cols-2">
           {
-            h.why.map((w) => (
-              <li class="flex items-start gap-3 font-semibold">
+            h.why.map((w, i) => (
+              <li class="flex items-start gap-3 font-semibold" data-reveal="pop" style={`--d:${i + 3}`}>
                 <span class="grid size-7 shrink-0 place-items-center rounded-full bg-fresh-600 text-white">
                   <Check aria-hidden="true" class="size-4" stroke-width={3} />
                 </span>
@@ -161,13 +182,13 @@ const board = produceCategories.map((id) => ({
         </ul>
       </div>
 
-      <div class="rounded-[2rem] bg-gold-100 p-6 sm:p-8">
+      <div class="rounded-[2rem] bg-gold-100 p-6 sm:p-8" data-reveal style="--d:2">
         <h3 class="display text-3xl text-brand-600 sm:text-4xl">{h.nezkaTitle}</h3>
         <p class="mt-3 text-ink-muted">{h.nezkaLead}</p>
         <ul class="mt-6 grid grid-cols-4 gap-3" aria-hidden="true">
           {
-            nezkaFeatured.map((p) => (
-              <li class="nezka-item grid h-24 place-items-center sm:h-32">
+            nezkaFeatured.map((p, i) => (
+              <li class="nezka-item grid h-24 place-items-center sm:h-32" style={`--i:${i}`}>
                 <Image
                   src={p.image}
                   alt=""
@@ -208,36 +229,64 @@ const board = produceCategories.map((id) => ({
     rotate: -8deg;
     scale: 1.08;
   }
-  .nezka-item {
-    transition: translate 300ms var(--ease-out-expo);
-  }
   .nezka-item:nth-child(even) {
-    translate: 0 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .chip-item {
+    transition-property: opacity, translate, scale, filter, background-color, color;
+  }
+  .chip-item:hover {
+    background: var(--color-gold-100);
+    color: var(--color-red-deep);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* The authored moment: the headline lands, the mascots rise and the red wave sweeps in. */
+    /* The authored moment: the headline lines unfold, the mascots rise and the red wave sweeps in. */
     .hero-line {
-      animation: rise-in 800ms var(--ease-out-expo) both;
-      animation-delay: calc(var(--i) * 90ms);
+      animation: line-in 1000ms var(--ease-out-expo) both;
+      animation-delay: calc(120ms + var(--i) * 140ms);
     }
     .hero-copy {
-      animation: rise-in 800ms var(--ease-out-expo) 260ms both;
+      animation: rise-in 900ms var(--ease-out-expo) 520ms both;
     }
     .hero-mascots {
-      animation: rise-in 900ms var(--ease-out-expo) 180ms both;
+      animation: rise-in 1100ms var(--ease-out-expo) 300ms both;
     }
     .hero-wave {
-      animation: sweep-in 1100ms var(--ease-out-expo) 120ms both;
+      animation: sweep-in 1300ms var(--ease-out-expo) 200ms both;
     }
 
-    /* The board fills in row by row as it scrolls into view. */
-    @supports (animation-timeline: view()) {
-      .board-row {
-        animation: row-in linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 70%;
+    /* Then the mascots keep bobbing, with their shadow breathing below them. */
+    .mascot-float {
+      animation: bob 4.5s ease-in-out 1.4s infinite;
+    }
+    .mascot-shadow {
+      animation: shadow-breathe 4.5s ease-in-out 1.4s infinite;
+    }
+    .hero-mascots:hover .mascot-float {
+      animation-duration: 1.2s;
+    }
+
+    /* The Nezka products float out of step with each other. */
+    .nezka-item {
+      animation: bob 5s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -1.2s);
+    }
+
+    /* While scrolling, the mascots drift up faster than the page. */
+    @supports (animation-timeline: scroll()) {
+      .mascot-parallax {
+        animation: parallax-up linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 90vh;
       }
+    }
+  }
+
+  @keyframes shadow-breathe {
+    50% {
+      scale: 0.82 0.7;
+      opacity: 0.6;
     }
   }
 </style>

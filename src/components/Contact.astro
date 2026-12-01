@@ -25,7 +25,7 @@ const items = [
   <Wave />
   <div class="bg-accent-600 pb-16 sm:pb-24">
     <div class="wrap grid gap-12 pt-6 lg:grid-cols-[1fr_1fr] lg:items-center">
-      <div>
+      <div data-reveal>
         <h2 id={`${id}-title`} class="display text-5xl sm:text-6xl lg:text-7xl">{m.title}</h2>
         <p class="mt-4 max-w-[44ch] text-lg sm:text-xl">
           {m.lead}
@@ -45,8 +45,8 @@ const items = [
 
         <ul class="mt-10 grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {
-            items.map(({ icon: Icon, label, value, href, external }) => (
-              <li class="flex items-start gap-3">
+            items.map(({ icon: Icon, label, value, href, external }, i) => (
+              <li class="flex items-start gap-3" data-reveal="pop" style={`--d:${i + 3}`}>
                 <span class="grid size-10 shrink-0 place-items-center rounded-full bg-red-deep text-gold-100">
                   <Icon aria-hidden="true" class="size-5" />
                 </span>
@@ -71,12 +71,12 @@ const items = [
         </ul>
       </div>
 
-      <div class="mx-auto w-full max-w-lg">
+      <div class="mx-auto w-full max-w-lg" data-reveal style="--d:3">
         <BusinessCard lang={lang} />
       </div>
     </div>
 
-    <div class="wrap mt-14">
+    <div class="wrap mt-14" data-reveal>
       <div class="overflow-hidden rounded-[2rem] border-4 border-gold-300 bg-gold-100 shadow-2xl shadow-black/30">
         <iframe
           title={m.mapTitle}

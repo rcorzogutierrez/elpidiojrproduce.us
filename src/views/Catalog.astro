@@ -30,8 +30,8 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
 <Base lang={lang} route={kind === 'produce' ? 'products' : 'nezka'} title={p.title} description={p.description}>
   <section class="gold-field relative overflow-hidden" aria-labelledby="catalog-title">
     <div class="wrap pt-10 pb-4 sm:pt-14">
-      <h1 id="catalog-title" class="display text-[clamp(2.75rem,8vw,5.5rem)] text-brand-600">{p.h1}</h1>
-      <p class="mt-3 max-w-[56ch] text-lg font-medium">{p.lead}</p>
+      <h1 id="catalog-title" class="catalog-h1 display text-[clamp(2.75rem,8vw,5.5rem)] text-brand-600">{p.h1}</h1>
+      <p class="catalog-lead mt-3 max-w-[56ch] text-lg font-medium">{p.lead}</p>
     </div>
     <Wave class="h-12! sm:h-16!" />
     <div class="h-3 bg-accent-600"></div>
@@ -81,8 +81,8 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
     <ul id="catalog" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {
         kind === 'produce'
-          ? produce.map((x) => <ProduceCard item={x} lang={lang} />)
-          : products.map((x) => <ProductCard product={x} lang={lang} />)
+          ? produce.map((x, i) => <ProduceCard item={x} lang={lang} index={i} />)
+          : products.map((x, i) => <ProductCard product={x} lang={lang} index={i} />)
       }
     </ul>
 
@@ -103,6 +103,15 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
 </Base>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    .catalog-h1 {
+      animation: line-in 1000ms var(--ease-out-expo) 100ms both;
+    }
+    .catalog-lead {
+      animation: rise-in 900ms var(--ease-out-expo) 350ms both;
+    }
+  }
+
   .chip {
     display: inline-flex;
     align-items: center;

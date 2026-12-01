@@ -4,11 +4,13 @@ import type { Product } from '../products';
 import { t, type Lang } from '../i18n';
 
 interface Props {
+  /** Position in the grid, used to stagger the reveal. */
+  index?: number;
   product: Product;
   lang: Lang;
 }
 
-const { product, lang } = Astro.props;
+const { product, lang, index = 0 } = Astro.props;
 const m = t(lang);
 const name = product.brand ? `${product.brand} ${product.name[lang]}` : product.name[lang];
 const searchText = [product.brand, product.name.es, product.name.en, product.size, product.ref]
@@ -19,7 +21,9 @@ const searchText = [product.brand, product.name.es, product.name.en, product.siz
 ---
 
 <li
-  class="product group flex flex-col rounded-3xl border border-line bg-white p-3 transition-[translate,box-shadow] duration-300 ease-(--ease-out-expo) hover:-translate-y-1 hover:shadow-[0_18px_30px_-18px_rgb(92_8_11/0.45)] sm:p-4"
+  class="product group flex flex-col rounded-3xl border border-line bg-white p-3 hover:-translate-y-1.5 hover:shadow-[0_18px_30px_-18px_rgb(92_8_11/0.45)] sm:p-4"
+  data-reveal
+  style={`--d:${index % 4}`}
   data-category={product.category}
   data-search={searchText}
 >
