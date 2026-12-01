@@ -40,7 +40,9 @@ const structuredData = {
     postalCode: business.postalCode,
     addressCountry: business.country,
   },
-  areaServed: { '@type': 'State', name: 'Florida' },
+  foundingDate: String(business.founded),
+  slogan: m.home.motto.join(' '),
+  areaServed: { '@type': 'AdministrativeArea', name: 'Miami-Dade County, Florida' },
   contactPoint: [
     {
       '@type': 'ContactPoint',

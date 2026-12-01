@@ -40,7 +40,11 @@ const ribbon = produce.map((p) => p.name[lang]);
             ))
           }
         </h1>
-        <p class="hero-copy mt-5 max-w-[38ch] text-lg font-medium text-ink sm:text-xl">{h.lead}</p>
+        <p class="hero-copy motto mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[clamp(1.35rem,3.2vw,1.9rem)]">
+          <span class="display text-red-deep">{h.motto[0]}</span>
+          <span class="display text-brand-600">{h.motto[1]}</span>
+        </p>
+        <p class="hero-copy mt-3 max-w-[38ch] text-lg font-medium text-ink sm:text-xl">{h.lead}</p>
         <div class="hero-copy mt-7 flex flex-wrap gap-3">
           <a href={business.whatsappHref} class="btn btn-fresh" rel="noopener" target="_blank">
             <MessageCircle aria-hidden="true" />

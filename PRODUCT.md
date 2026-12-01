@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Owners and buyers at bodegas, markets, fruit stands and restaurants in Miami and South Florida who restock fresh produce by the case. Most read Spanish first; some English. They look the business up on a phone, then call or message. _Inferred, not yet confirmed by Rafa: exact customer mix and how they place orders._
+Owners and buyers at bodegas, markets, fruit stands and restaurants across Miami-Dade (the business delivers to all of Miami-Dade, in business since 2003, confirmed by Rafa) who restock fresh produce by the case. Most read Spanish first; some English. They look the business up on a phone, then call or message. _Inferred, not yet confirmed by Rafa: exact customer mix and how they place orders._
 
 ## Product Purpose
 
