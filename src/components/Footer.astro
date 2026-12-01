@@ -1,0 +1,40 @@
+---
+import { business, routes, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const m = t(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="on-dark bg-night text-brand-300">
+  <div class="wrap grid gap-6 py-10 text-sm sm:grid-cols-[1fr_auto] sm:items-end">
+    <div>
+      <p class="text-base font-bold text-white">{business.name}</p>
+      <p class="mt-1">{m.footer.tagline}</p>
+      <address class="mt-3 not-italic">
+        {business.street}, {business.city}, {business.region}
+        {business.postalCode}<br />
+        <a class="underline-offset-4 hover:underline" href={business.phoneHref}>{business.phone}</a>
+        ·
+        <a class="underline-offset-4 hover:underline" href={`mailto:${business.email}`}>{business.email}</a>
+      </address>
+    </div>
+    <div class="sm:text-end">
+      <p class="font-semibold text-white">
+        <a class="underline-offset-4 hover:underline" href={routes.products[lang]}>{m.nav.products}</a>
+        ·
+        <a
+          class="underline-offset-4 hover:underline"
+          href={lang === 'es' ? routes.home.en : routes.home.es}
+          hreflang={lang === 'es' ? 'en' : 'es'}
+          lang={lang === 'es' ? 'en' : 'es'}>{m.nav.otherLang}</a
+        >
+      </p>
+      <p class="mt-2">© {year} {business.name} {m.footer.rights}</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,97 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #eef2fb;
+  --color-brand-100: #dae2f6;
+  --color-brand-200: #b7c6ec;
+  --color-brand-300: #c8d3f1;
+  --color-brand-600: #1e3f9e;
+  --color-brand-700: #183384;
+  --color-night: #0e1f52;
+
+  --color-accent-600: #d7191f;
+  --color-fresh-50: #e7f5ec;
+  --color-fresh-600: #1c8046;
+  --color-fresh-700: #166b3a;
+  --color-mango: #f5b301;
+
+  --color-cream: #faf7f0;
+  --color-ink: #1b2133;
+  --color-ink-muted: #545c73;
+  --color-line: #e6e1d6;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 1rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    @apply bg-brand-100;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-mango);
+  }
+}
+
+@layer components {
+  /* The proforma letterhead: a blue band over a thin red band. */
+  .brand-rule {
+    height: 8px;
+    background: linear-gradient(var(--color-brand-600) 0 5px, var(--color-accent-600) 5px);
+  }
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .eyebrow {
+    @apply text-sm font-extrabold tracking-wider uppercase italic;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold transition-colors;
+  }
+  .btn svg {
+    @apply size-5 shrink-0;
+  }
+  .btn-fresh {
+    @apply bg-fresh-600 text-white hover:bg-fresh-700;
+  }
+  .btn-brand {
+    @apply bg-brand-600 text-white hover:bg-brand-700;
+  }
+  .btn-outline-light {
+    @apply border-2 border-white/80 text-white hover:bg-white/10;
+  }
+  .btn-outline {
+    @apply border-2 border-brand-600 text-brand-600 hover:bg-brand-50;
+  }
+  .section-title {
+    @apply mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl;
+  }
+}

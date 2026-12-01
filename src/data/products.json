@@ -1,0 +1,1157 @@
+[
+ {
+  "ref": "01",
+  "category": "snacks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Chicoticos sabor jamón",
+   "en": "Ham Flavor Wheat Snacks (Chicoticos)"
+  },
+  "size": "6 oz",
+  "pack": "6"
+ },
+ {
+  "ref": "02",
+  "category": "snacks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Mariquitas de plátano con sal",
+   "en": "Salted Plantain Chips"
+  },
+  "size": "28 oz",
+  "pack": "6"
+ },
+ {
+  "ref": "03",
+  "category": "snacks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Mariquitas de plátano maduro",
+   "en": "Sweet Plantain Chips"
+  },
+  "size": "28 oz",
+  "pack": "6"
+ },
+ {
+  "ref": "04",
+  "category": "snacks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Chips de malanga (lila)",
+   "en": "Malanga Root Chips"
+  },
+  "size": "16 oz",
+  "pack": "6"
+ },
+ {
+  "ref": "05",
+  "category": "snacks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Chips de yuca",
+   "en": "Cassava Chips"
+  },
+  "size": "13.5 oz",
+  "pack": "6"
+ },
+ {
+  "ref": "06",
+  "category": "snacks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Chips de tostones",
+   "en": "Tostones Chips"
+  },
+  "size": "13.5 oz",
+  "pack": "6"
+ },
+ {
+  "ref": "07",
+  "category": "dairy",
+  "brand": "Nezka",
+  "name": {
+   "es": "Crema condensada azucarada",
+   "en": "Sweetened Condensed Creamer"
+  },
+  "size": "380 g",
+  "pack": "24"
+ },
+ {
+  "ref": "08",
+  "category": "dairy",
+  "brand": "Nezka",
+  "name": {
+   "es": "Crema evaporada",
+   "en": "Evaporated Creamer"
+  },
+  "size": "12 oz",
+  "pack": "24"
+ },
+ {
+  "ref": "09",
+  "category": "dairy",
+  "brand": "Nezka",
+  "name": {
+   "es": "Leche evaporada (filled)",
+   "en": "Evaporated Filled Milk"
+  },
+  "size": "12 oz",
+  "pack": "24"
+ },
+ {
+  "ref": "10",
+  "category": "dairy",
+  "brand": "Nezka",
+  "name": {
+   "es": "Leche en polvo",
+   "en": "Powdered Milk"
+  },
+  "size": "16 oz",
+  "pack": "30"
+ },
+ {
+  "ref": "11",
+  "category": "dairy",
+  "brand": "Nezka",
+  "name": {
+   "es": "Café espresso",
+   "en": "Espresso Coffee"
+  },
+  "size": "250 g",
+  "pack": "20"
+ },
+ {
+  "ref": "12",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Néctar de mango",
+   "en": "Mango Nectar"
+  },
+  "size": "8.5 oz",
+  "pack": "24"
+ },
+ {
+  "ref": "13",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Néctar de guayaba",
+   "en": "Guava Nectar"
+  },
+  "size": "8.5 oz",
+  "pack": "24"
+ },
+ {
+  "ref": "14",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Caldo de pollo",
+   "en": "Chicken Bouillon"
+  },
+  "size": "120 g",
+  "pack": "4/24 u."
+ },
+ {
+  "ref": "15",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Sopa de pollo con fideos",
+   "en": "Chicken Noodle Soup"
+  },
+  "size": "60 g",
+  "pack": "6/12 u."
+ },
+ {
+  "ref": "16",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Color para frijoles negros",
+   "en": "Black Bean Coloring"
+  },
+  "size": "16 oz",
+  "pack": "12"
+ },
+ {
+  "ref": "17",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Sazón mixto",
+   "en": "Mixed Seasoning"
+  },
+  "size": "250 g",
+  "pack": "24"
+ },
+ {
+  "ref": "18",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Galletas María Grand 100 g",
+   "en": "Marie Grand Cookies 100 g"
+  },
+  "size": "100 g",
+  "pack": "24"
+ },
+ {
+  "ref": "19",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Galletas María Grand 200 g",
+   "en": "Marie Grand Cookies 200 g"
+  },
+  "size": "200 g",
+  "pack": "24"
+ },
+ {
+  "ref": "20",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Galletas saladas originales",
+   "en": "Snack Crackers Original"
+  },
+  "size": "100 g",
+  "pack": "30"
+ },
+ {
+  "ref": "21",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Galletas saladas sabor jamón",
+   "en": "Snack Crackers Ham"
+  },
+  "size": "100 g",
+  "pack": "30"
+ },
+ {
+  "ref": "22",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Jugo de limón",
+   "en": "Lemon Juice"
+  },
+  "size": "32 oz",
+  "pack": "12"
+ },
+ {
+  "ref": "23",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Crema de avellana 365 Duo",
+   "en": "365 Duo Hazelnut Cream"
+  },
+  "size": "350 g",
+  "pack": "12"
+ },
+ {
+  "ref": "24",
+  "category": "candy",
+  "brand": "Bakemate",
+  "name": {
+   "es": "Bon Ton",
+   "en": "Bon Ton"
+  },
+  "size": "17.63 oz",
+  "pack": "12/50 u."
+ },
+ {
+  "ref": "25",
+  "category": "candy",
+  "brand": "Mango Max",
+  "name": {
+   "es": "Caramelos de sabores surtidos",
+   "en": "Assorted Flavor Candies"
+  },
+  "size": "600 g",
+  "pack": "12/150 u."
+ },
+ {
+  "ref": "26",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Galletas danesas de mantequilla",
+   "en": "Danish Butter Cookies"
+  },
+  "size": "340 g",
+  "pack": "12"
+ },
+ {
+  "ref": "27",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Galletas de mantequilla",
+   "en": "Butter Cookies"
+  },
+  "size": "150 g",
+  "pack": "12"
+ },
+ {
+  "ref": "28",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Galleta de mantequilla",
+   "en": "Butter Biscuit"
+  },
+  "size": "75 g",
+  "pack": "48"
+ },
+ {
+  "ref": "29",
+  "category": "cookies",
+  "brand": "Kreme",
+  "name": {
+   "es": "Galletas de vainilla",
+   "en": "Vanilla Biscuits"
+  },
+  "size": "150 g",
+  "pack": "24"
+ },
+ {
+  "ref": "30",
+  "category": "cookies",
+  "brand": "Kreme",
+  "name": {
+   "es": "Galletas de chocolate",
+   "en": "Chocolate Biscuits"
+  },
+  "size": "150 g",
+  "pack": "24"
+ },
+ {
+  "ref": "31",
+  "category": "cookies",
+  "brand": "Kreme",
+  "name": {
+   "es": "Galletas de fresa",
+   "en": "Strawberry Biscuits"
+  },
+  "size": "150 g",
+  "pack": "24"
+ },
+ {
+  "ref": "32",
+  "category": "cookies",
+  "brand": "Kreme",
+  "name": {
+   "es": "Galletas de naranja",
+   "en": "Orange Biscuits"
+  },
+  "size": "150 g",
+  "pack": "24"
+ },
+ {
+  "ref": "33",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Galletas sándwich de fresa",
+   "en": "Strawberry Sandwich Biscuits"
+  },
+  "size": "110 g",
+  "pack": "30"
+ },
+ {
+  "ref": "34",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Galletas sándwich de dulce de leche",
+   "en": "Dulce de Leche Sandwich Biscuits"
+  },
+  "size": "110 g",
+  "pack": "30"
+ },
+ {
+  "ref": "35",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Galletas sándwich de chocolate",
+   "en": "Chocolate Sandwich Biscuits"
+  },
+  "size": "110 g",
+  "pack": "30"
+ },
+ {
+  "ref": "36",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Galletas sándwich de chocolate blanco",
+   "en": "White Chocolate Sandwich Biscuits"
+  },
+  "size": "110 g",
+  "pack": "30"
+ },
+ {
+  "ref": "37",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Wafer de chocolate",
+   "en": "Chocolate Wafer"
+  },
+  "size": "80 g",
+  "pack": "40"
+ },
+ {
+  "ref": "38",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Wafer cookies and cream",
+   "en": "Cookies and Cream Wafer"
+  },
+  "size": "80 g",
+  "pack": "40"
+ },
+ {
+  "ref": "39",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Wafer de dulce de leche",
+   "en": "Dulce de Leche Wafer"
+  },
+  "size": "80 g",
+  "pack": "40"
+ },
+ {
+  "ref": "40",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Wafer de fresa",
+   "en": "Strawberry Wafer"
+  },
+  "size": "80 g",
+  "pack": "40"
+ },
+ {
+  "ref": "41",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Wafer de limón",
+   "en": "Lemon Wafer"
+  },
+  "size": "80 g",
+  "pack": "40"
+ },
+ {
+  "ref": "42",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Rosquinhas de chocolate",
+   "en": "Chocolate Rosquinhas"
+  },
+  "size": "250 g",
+  "pack": "20"
+ },
+ {
+  "ref": "43",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Rosquinhas de leche",
+   "en": "Milk Rosquinhas"
+  },
+  "size": "250 g",
+  "pack": "20"
+ },
+ {
+  "ref": "44",
+  "category": "cookies",
+  "brand": "My Bit",
+  "name": {
+   "es": "Rosquinhas de coco",
+   "en": "Coconut Rosquinhas"
+  },
+  "size": "250 g",
+  "pack": "20"
+ },
+ {
+  "ref": "45",
+  "category": "candy",
+  "brand": "Dulce Pop",
+  "name": {
+   "es": "Paletas rellenas de chicle",
+   "en": "Gum Filled Lollipops"
+  },
+  "size": "40.63 oz",
+  "pack": "12/48 u."
+ },
+ {
+  "ref": "46",
+  "category": "candy",
+  "brand": "Bakemate",
+  "name": {
+   "es": "Caramelos rellenos Juice Burst",
+   "en": "Juice Burst Filled Candies"
+  },
+  "size": "21.16 oz",
+  "pack": "12"
+ },
+ {
+  "ref": "47",
+  "category": "cookies",
+  "brand": "Bakemate",
+  "name": {
+   "es": "Galletas Milk Short Cake",
+   "en": "Milk Short Cake Cookies"
+  },
+  "size": "27 g",
+  "pack": "8/26 u."
+ },
+ {
+  "ref": "48",
+  "category": "dairy",
+  "brand": "Nezka",
+  "name": {
+   "es": "Chocolate en polvo",
+   "en": "Chocolate Drink Mix"
+  },
+  "size": "400 g",
+  "pack": "25"
+ },
+ {
+  "ref": "49",
+  "category": "supplies",
+  "brand": "",
+  "name": {
+   "es": "Platos desechables Nº 9",
+   "en": "Disposable Plates No. 9"
+  },
+  "size": "22.3CM",
+  "pack": "500"
+ },
+ {
+  "ref": "50",
+  "category": "supplies",
+  "brand": "",
+  "name": {
+   "es": "Bandeja foam con tapa, 3 divisiones",
+   "en": "Hinged Foam Tray, 3 Compartments"
+  },
+  "size": "8×8.25×3.50",
+  "pack": "2/100 u."
+ },
+ {
+  "ref": "51",
+  "category": "supplies",
+  "brand": "",
+  "name": {
+   "es": "Bolsas plásticas Thank You (Honduras)",
+   "en": "Thank You Plastic Bags (Honduras)"
+  },
+  "size": "11.5×6.5×21",
+  "pack": "700 u."
+ },
+ {
+  "ref": "52",
+  "category": "supplies",
+  "brand": "",
+  "name": {
+   "es": "Bolsas plásticas Thank You (India)",
+   "en": "Thank You Plastic Bags (India)"
+  },
+  "size": "11.5×6.5×21",
+  "pack": "700 u."
+ },
+ {
+  "ref": "53",
+  "category": "supplies",
+  "brand": "",
+  "name": {
+   "es": "Bolsas para produce",
+   "en": "Produce Bags"
+  },
+  "size": "15×20×6.5",
+  "pack": "4/750 u."
+ },
+ {
+  "ref": "54",
+  "category": "supplies",
+  "brand": "",
+  "name": {
+   "es": "Papel film estirable",
+   "en": "Premium Stretch Film"
+  },
+  "size": "70 g 16”X1000",
+  "pack": "4"
+ },
+ {
+  "ref": "55",
+  "category": "supplies",
+  "brand": "",
+  "name": {
+   "es": "Paño de limpieza naranja",
+   "en": "Orange Cleaning Cloth"
+  },
+  "size": "28×19.5×7",
+  "pack": "100"
+ },
+ {
+  "ref": "56",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Leche de coco",
+   "en": "Coconut Milk"
+  },
+  "size": "13.5 fl oz (400 ml)",
+  "pack": "12"
+ },
+ {
+  "ref": "57",
+  "category": "pantry",
+  "brand": "La Lela",
+  "name": {
+   "es": "Leche de coco",
+   "en": "Coconut Milk"
+  },
+  "size": "13.5 fl oz (400 ml)",
+  "pack": "12"
+ },
+ {
+  "ref": "58",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Galletas saladitas, 3 paquetes",
+   "en": "Snack Crackers 3-Pack"
+  },
+  "size": "6.67 oz (189 g)",
+  "pack": "18"
+ },
+ {
+  "ref": "59",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Mini galletas saladas",
+   "en": "Mini Crackers"
+  },
+  "size": "8 oz (227 g)",
+  "pack": "12"
+ },
+ {
+  "ref": "60",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Wafer de vainilla",
+   "en": "Vanilla Wafer"
+  },
+  "size": "3.52 oz (100 g)",
+  "pack": "30"
+ },
+ {
+  "ref": "61",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Wafer de dulce de leche",
+   "en": "Dulce de Leche Wafer"
+  },
+  "size": "3.52 oz (100 g)",
+  "pack": "30"
+ },
+ {
+  "ref": "62",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Wafer de fresa",
+   "en": "Strawberry Wafer"
+  },
+  "size": "3.52 oz (100 g)",
+  "pack": "30"
+ },
+ {
+  "ref": "63",
+  "category": "cookies",
+  "brand": "Bakemate",
+  "name": {
+   "es": "Galletas sándwich Bro Choco",
+   "en": "Bro Choco Sandwich Biscuits"
+  },
+  "size": "100 g",
+  "pack": "24"
+ },
+ {
+  "ref": "64",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Mayonesa tradicional",
+   "en": "Traditional Mayonnaise"
+  },
+  "size": "17.64 fl oz (490 g)",
+  "pack": "12"
+ },
+ {
+  "ref": "65",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Espaguetis",
+   "en": "Spaghetti"
+  },
+  "size": "454 g",
+  "pack": "20"
+ },
+ {
+  "ref": "66",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Macarrones",
+   "en": "Macaroni"
+  },
+  "size": "454 g",
+  "pack": "20"
+ },
+ {
+  "ref": "67",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Macarrones con queso",
+   "en": "Macaroni & Cheese"
+  },
+  "size": "7.25 oz (206 g)",
+  "pack": "24"
+ },
+ {
+  "ref": "68",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Vinagre blanco destilado",
+   "en": "White Distilled Vinegar"
+  },
+  "size": "946 ml",
+  "pack": "12"
+ },
+ {
+  "ref": "69",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Sardinas en salsa de tomate",
+   "en": "Sardines in Tomato Sauce"
+  },
+  "size": "5.5 oz (155 g)",
+  "pack": "50"
+ },
+ {
+  "ref": "70",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Agua de coco",
+   "en": "Coconut Water"
+  },
+  "size": "16.57 fl oz (490 ml)",
+  "pack": "24"
+ },
+ {
+  "ref": "71",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Agua de coco con pulpa",
+   "en": "Coconut Water with Pulp"
+  },
+  "size": "16.57 fl oz (490 ml)",
+  "pack": "24"
+ },
+ {
+  "ref": "72",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Bebida de leche y coco, mango",
+   "en": "Coconut Milk Drink, Mango"
+  },
+  "size": "280 ml",
+  "pack": "24"
+ },
+ {
+  "ref": "73",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Bebida de leche y coco, coco",
+   "en": "Coconut Milk Drink, Coconut"
+  },
+  "size": "280 ml",
+  "pack": "24"
+ },
+ {
+  "ref": "74",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Bebida de leche y coco, plátano",
+   "en": "Coconut Milk Drink, Banana"
+  },
+  "size": "280 ml",
+  "pack": "24"
+ },
+ {
+  "ref": "75",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Bebida de leche y coco, guanábana",
+   "en": "Coconut Milk Drink, Soursop"
+  },
+  "size": "280 ml",
+  "pack": "24"
+ },
+ {
+  "ref": "76",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Bebida de leche y coco, piña",
+   "en": "Coconut Milk Drink, Pineapple"
+  },
+  "size": "280 ml",
+  "pack": "24"
+ },
+ {
+  "ref": "77",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Bebida de leche y coco, fresa",
+   "en": "Coconut Milk Drink, Strawberry"
+  },
+  "size": "280 ml",
+  "pack": "24"
+ },
+ {
+  "ref": "78",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Refresco instantáneo Luminy",
+   "en": "Luminy Instant Drink Mix"
+  },
+  "size": "0.32 oz (9 g)",
+  "pack": "576 u."
+ },
+ {
+  "ref": "79",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Cereal Choko Balls",
+   "en": "Choko Balls Cereal"
+  },
+  "size": "510 g",
+  "pack": "12"
+ },
+ {
+  "ref": "80",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Cereal Corn Flakes",
+   "en": "Corn Flakes Cereal"
+  },
+  "size": "510 g",
+  "pack": "12"
+ },
+ {
+  "ref": "81",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Cereal Frosted Flakes",
+   "en": "Frosted Flakes Cereal"
+  },
+  "size": "510 g",
+  "pack": "12"
+ },
+ {
+  "ref": "82",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Cereal Fruty Rings",
+   "en": "Fruty Rings Cereal"
+  },
+  "size": "510 g",
+  "pack": "12"
+ },
+ {
+  "ref": "83",
+  "category": "candy",
+  "brand": "Nezka",
+  "name": {
+   "es": "Bombones de coco Coco Land",
+   "en": "Coco Land Coconut Cubes"
+  },
+  "size": "1000 g",
+  "pack": "8"
+ },
+ {
+  "ref": "84",
+  "category": "candy",
+  "brand": "Bakemate",
+  "name": {
+   "es": "Bon Ton, caja de 12",
+   "en": "Bon Ton Display Box"
+  },
+  "size": "10 g × 12 u.",
+  "pack": "24"
+ },
+ {
+  "ref": "85",
+  "category": "candy",
+  "brand": "Bakemate",
+  "name": {
+   "es": "Caramelos Eclairs de chocolate",
+   "en": "Chocolate Eclairs Candy"
+  },
+  "size": "9 g × 83 u.",
+  "pack": "12"
+ },
+ {
+  "ref": "86",
+  "category": "candy",
+  "brand": "Bakemate",
+  "name": {
+   "es": "Caramelos de café Cafe Town",
+   "en": "Cafe Town Coffee Candy"
+  },
+  "size": "21.16 oz (600 g)",
+  "pack": "12"
+ },
+ {
+  "ref": "87",
+  "category": "supplies",
+  "brand": "",
+  "name": {
+   "es": "Bandeja de aluminio, tamaño completo",
+   "en": "Full Size Aluminum Pan"
+  },
+  "size": "",
+  "pack": "50 u."
+ },
+ {
+  "ref": "88",
+  "category": "supplies",
+  "brand": "",
+  "name": {
+   "es": "Bandeja de aluminio, media",
+   "en": "Half Size Aluminum Pan"
+  },
+  "size": "",
+  "pack": "100 u."
+ },
+ {
+  "ref": "89",
+  "category": "supplies",
+  "brand": "",
+  "name": {
+   "es": "Bandeja de aluminio ovalada",
+   "en": "Oval Roaster Aluminum Pan"
+  },
+  "size": "",
+  "pack": "100 u."
+ },
+ {
+  "ref": "90",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Sazón mixto, frasco grande",
+   "en": "Mixed Seasoning, Large Jar"
+  },
+  "size": "2.72 kg (96 oz)",
+  "pack": "4"
+ },
+ {
+  "ref": "91",
+  "category": "dairy",
+  "brand": "Nezka",
+  "name": {
+   "es": "Harina lacteada",
+   "en": "Milk Cereal Flour"
+  },
+  "size": "21.16 oz (600 g)",
+  "pack": "16"
+ },
+ {
+  "ref": "92",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Agua de coco, lata 330 ml",
+   "en": "Coconut Water, 330 ml Can"
+  },
+  "size": "11.15 fl oz (330 ml)",
+  "pack": "24"
+ },
+ {
+  "ref": "93",
+  "category": "drinks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Agua de coco con pulpa, lata 330 ml",
+   "en": "Coconut Water with Pulp, 330 ml Can"
+  },
+  "size": "11.15 fl oz (330 ml)",
+  "pack": "24"
+ },
+ {
+  "ref": "94",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Rosquitas de coco",
+   "en": "Coconut Rosquitas"
+  },
+  "size": "250 g",
+  "pack": "20"
+ },
+ {
+  "ref": "95",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Rosquitas de chocolate",
+   "en": "Chocolate Rosquitas"
+  },
+  "size": "250 g",
+  "pack": "20"
+ },
+ {
+  "ref": "96",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Rosquitas de leche",
+   "en": "Milk Rosquitas"
+  },
+  "size": "250 g",
+  "pack": "20"
+ },
+ {
+  "ref": "97",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Magdalenas",
+   "en": "Magdalenas (Spanish-Style Muffins)"
+  },
+  "size": "200 g",
+  "pack": "20"
+ },
+ {
+  "ref": "98",
+  "category": "dairy",
+  "brand": "Mesa",
+  "name": {
+   "es": "Margarina",
+   "en": "Margarine"
+  },
+  "size": "250 g",
+  "pack": "24"
+ },
+ {
+  "ref": "99",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Sal yodada",
+   "en": "Iodized Salt"
+  },
+  "size": "26 oz (737 g)",
+  "pack": "12"
+ },
+ {
+  "ref": "100",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Pasta de guayaba",
+   "en": "Guava Paste"
+  },
+  "size": "300 g",
+  "pack": "36"
+ },
+ {
+  "ref": "101",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Fécula de maíz",
+   "en": "Corn Starch"
+  },
+  "size": "14.1 oz (400 g)",
+  "pack": "12"
+ },
+ {
+  "ref": "102",
+  "category": "snacks",
+  "brand": "Nezka",
+  "name": {
+   "es": "Trigo inflado",
+   "en": "Puffed Wheat"
+  },
+  "size": "6 oz (170 g)",
+  "pack": "12"
+ },
+ {
+  "ref": "103",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Arroz parboiled",
+   "en": "Parboiled Rice"
+  },
+  "size": "20 lb",
+  "pack": "5"
+ },
+ {
+  "ref": "104",
+  "category": "pantry",
+  "brand": "Nezka",
+  "name": {
+   "es": "Azúcar morena oscura",
+   "en": "Dark Brown Sugar"
+  },
+  "size": "32 oz (907 g)",
+  "pack": "12"
+ },
+ {
+  "ref": "105",
+  "category": "candy",
+  "brand": "Nezka",
+  "name": {
+   "es": "Gelatinas de sabores surtidos",
+   "en": "Assorted Flavor Gelatin Cups"
+  },
+  "size": "12 × 110 g",
+  "pack": ""
+ }
+]

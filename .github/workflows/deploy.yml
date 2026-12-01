@@ -1,0 +1,57 @@
+name: Deploy
+
+# Builds the site on every pull request and push to main.
+# - Pull request: publishes a temporary preview (7 days) and comments its link on the PR.
+# - Push to main: publishes the live site.
+# Publishing needs the repository secret FIREBASE_SERVICE_ACCOUNT (the JSON key of a service
+# account of the Firebase project web-elpidiojrproduce). Without it only the build runs.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+jobs:
+  build:
+    name: Build y publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Falta el secreto FIREBASE_SERVICE_ACCOUNT
+        if: env.HAS_KEY != 'true'
+        run: echo "::notice::Publicación omitida. Agrega el secreto FIREBASE_SERVICE_ACCOUNT en GitHub."
+      - name: Vista previa del PR
+        if: env.HAS_KEY == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: web-elpidiojrproduce
+          expires: 7d
+      - name: Publicar en vivo
+        if: env.HAS_KEY == 'true' && github.event_name != 'pull_request'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: web-elpidiojrproduce
+          channelId: live
