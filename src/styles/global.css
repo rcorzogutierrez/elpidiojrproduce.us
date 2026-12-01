@@ -1,9 +1,10 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/figtree';
+
+@theme inline {
+  --font-sans: var(--font-figtree);
+}
 
 @theme {
-  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
-
   --color-brand-50: #eef2fb;
   --color-brand-100: #dae2f6;
   --color-brand-200: #b7c6ec;
@@ -22,6 +23,11 @@
   --color-ink: #1b2133;
   --color-ink-muted: #545c73;
   --color-line: #e6e1d6;
+}
+
+/* Same-site page changes cross-fade, natively in browsers that support it. */
+@view-transition {
+  navigation: auto;
 }
 
 @layer base {
