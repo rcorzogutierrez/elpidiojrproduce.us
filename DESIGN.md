@@ -20,7 +20,7 @@ The site is Elpidio Jr.'s business card turned into a place: a warm **gold field
 
 ## Type
 
-- **Display:** Saira (variable width + weight), heavy, condensed (`font-stretch: 75%`), italic: the voice of the card's tagline. Headings in cobalt on light, white on red.
+- **Display:** Figtree 800, upright, tight tracking (-0.035em). Rafa found condensed italics and several heading colors "90s" (1 Dec 2026), so headings use one color (cobalt on light, white on red) and the mascots and logo carry the personality. Keep text short: one headline, one support line, two buttons.
 - **Body:** Figtree. Both self-hosted through Astro's fonts API.
 - No eyebrows above headings.
 
@@ -28,7 +28,7 @@ The site is Elpidio Jr.'s business card turned into a place: a warm **gold field
 
 - **Red wave** (`Wave.astro`): three layered ribbons (wine, deep red, red) with a thin gold highlight, like the card. In the hero it carries the phone numbers and address in white.
 - **The card** (`BusinessCard.astro`): the real business card rebuilt in HTML with tappable numbers; tilts toward the pointer.
-- **Produce board**: categories as big italic Saira rows with item chips, like a market stand board.
+- **Produce board**: categories as bold rows (the label links to the filtered catalog) with item chips, like a market stand board.
 
 ## Motion
 

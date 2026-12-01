@@ -4,7 +4,7 @@ Página web pública de **Elpidio Jr. Produce Co.** (Miami, FL), en español (po
 El contenido principal es el **produce fresco**. Los víveres Nezka van en una sección aparte.
 
 - **Astro 7.4.13** genera páginas HTML estáticas: `/` (inicio), `/productos` (produce), `/nezka` (víveres Nezka) y las mismas en inglés bajo `/en`.
-- **Tailwind v4**, tipografías Saira (títulos) y Figtree (texto) e iconos Lucide. El diseño sale de la tarjeta de presentación: ver `DESIGN.md` y `PRODUCT.md`.
+- **Tailwind v4**, tipografía Figtree e iconos Lucide. El diseño sale de la tarjeta de presentación: ver `DESIGN.md` y `PRODUCT.md`.
 - **Firebase Hosting**, proyecto `web-elpidiojrproduce` (plan gratis).
 
 ## Comandos

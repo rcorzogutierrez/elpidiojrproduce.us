@@ -2,7 +2,6 @@
 
 @theme inline {
   --font-sans: var(--font-figtree);
-  --font-display: var(--font-saira);
 }
 
 @theme {
@@ -96,14 +95,11 @@
   }
 }
 
-/* The card's tagline voice: Saira, heavy, condensed, italic. */
+/* Headings: Figtree at heavy weight, upright and tight, so the mascots and logo carry the personality. */
 @utility display {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 850;
-  font-stretch: 75%;
-  letter-spacing: -0.01em;
-  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
 }
 
 @layer components {
@@ -234,7 +230,6 @@
 .marquee {
   display: flex;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 .marquee-track {
   display: flex;

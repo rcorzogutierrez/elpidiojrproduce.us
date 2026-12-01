@@ -1,5 +1,5 @@
 ---
-import { Mail, MapPin, MessageCircle, Navigation, Phone, Printer, Smartphone } from '@lucide/astro';
+import { Mail, MessageCircle, Navigation, Phone } from '@lucide/astro';
 import BusinessCard from './BusinessCard.astro';
 import Wave from './Wave.astro';
 import { business, t, type Lang } from '../i18n';
@@ -12,13 +12,6 @@ const { lang } = Astro.props;
 const m = t(lang).contact;
 const id = lang === 'es' ? 'contacto' : 'contact';
 
-const items = [
-  { icon: Smartphone, label: m.mobile, value: business.mobile, href: business.mobileHref },
-  { icon: Phone, label: m.phone, value: business.phone, href: business.phoneHref },
-  { icon: Printer, label: m.fax, value: business.fax },
-  { icon: Mail, label: m.email, value: business.email, href: `mailto:${business.email}` },
-  { icon: MapPin, label: m.address, value: business.address, href: business.mapsHref, external: true },
-];
 ---
 
 <section id={id} aria-labelledby={`${id}-title`} class="on-dark text-white">
@@ -26,12 +19,8 @@ const items = [
   <div class="bg-accent-600 pb-16 sm:pb-24">
     <div class="wrap grid gap-12 pt-6 lg:grid-cols-[1fr_1fr] lg:items-center">
       <div data-reveal>
-        <h2 id={`${id}-title`} class="display text-5xl sm:text-6xl lg:text-7xl">{m.title}</h2>
-        <p class="mt-4 max-w-[44ch] text-lg sm:text-xl">
-          {m.lead}
-          {' '}
-          <strong class="text-gold-100">{m.askFor(business.contactName)}</strong>
-        </p>
+        <h2 id={`${id}-title`} class="display text-5xl sm:text-6xl">{m.title}</h2>
+        <p class="mt-4 text-lg font-semibold text-gold-100 sm:text-xl">{m.askFor(business.contactName)}</p>
         <div class="mt-7 flex flex-wrap gap-3">
           <a href={business.whatsappHref} class="btn btn-fresh" rel="noopener" target="_blank">
             <MessageCircle aria-hidden="true" />
@@ -43,32 +32,10 @@ const items = [
           </a>
         </div>
 
-        <ul class="mt-10 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-          {
-            items.map(({ icon: Icon, label, value, href, external }, i) => (
-              <li class="flex items-start gap-3" data-reveal="pop" style={`--d:${i + 3}`}>
-                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-red-deep text-gold-100">
-                  <Icon aria-hidden="true" class="size-5" />
-                </span>
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-gold-100">{label}</p>
-                  {href ? (
-                    <a
-                      href={href}
-                      class="font-bold break-words hover:underline"
-                      rel={external ? 'noopener' : undefined}
-                      target={external ? '_blank' : undefined}
-                    >
-                      {value}
-                    </a>
-                  ) : (
-                    <p class="font-bold">{value}</p>
-                  )}
-                </div>
-              </li>
-            ))
-          }
-        </ul>
+        <p class="mt-8 flex items-center gap-2 font-semibold">
+          <Mail aria-hidden="true" class="size-5 text-gold-100" />
+          <a href={`mailto:${business.email}`} class="break-all hover:underline">{business.email}</a>
+        </p>
       </div>
 
       <div class="mx-auto w-full max-w-lg" data-reveal style="--d:3">
