@@ -4,5 +4,3 @@ dist/
 .firebase/
 *.log
 .DS_Store
-.wrangler/
-.dev.vars

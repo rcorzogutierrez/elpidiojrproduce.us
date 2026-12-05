@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { checkForm, isAllowedOrigin, type Env } from '../src/index.ts';
+import { checkForm, handleContact, isAllowedOrigin, type Env } from '../src/contact.ts';
+
+const worker = { fetch: handleContact };
 
 const env: Env = {
   CRM_INTAKE_TOKEN: 'tenant.key.secret',
@@ -24,7 +26,7 @@ const form = (extra: Record<string, unknown> = {}) => ({
 });
 
 const post = (body: unknown, origin = ORIGIN) =>
-  new Request('https://worker.test/', {
+  new Request('https://fn.test/', {
     method: 'POST',
     headers: { origin, 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -94,16 +96,8 @@ test('CRM field errors reach the page, other errors do not leak', async () => {
   assert.deepEqual(await down.json(), { ok: false, error: 'crm' });
 });
 
-test('turnstile is checked when its secret is set', async () => {
-  const calls = mockFetch(200, { success: false });
-  const res = await worker.fetch(post(form({ turnstile: 'tok' })), { ...env, TURNSTILE_SECRET: 's' });
-  assert.equal(res.status, 403);
-  assert.equal(calls.length, 1);
-  assert.match(calls[0].url, /turnstile/);
-});
-
 test('preflight', async () => {
-  const res = await worker.fetch(new Request('https://worker.test/', { method: 'OPTIONS', headers: { origin: ORIGIN } }), env);
+  const res = await worker.fetch(new Request('https://fn.test/', { method: 'OPTIONS', headers: { origin: ORIGIN } }), env);
   assert.equal(res.status, 204);
   assert.equal(res.headers.get('access-control-allow-origin'), ORIGIN);
 });

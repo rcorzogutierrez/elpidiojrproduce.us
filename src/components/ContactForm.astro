@@ -11,10 +11,8 @@ const f = t(lang).contact.form;
 // The CRM is in Spanish, so the interest arrives in Spanish whatever the page language.
 const interestValues = messages.es.contact.form.interests;
 
-/** Address of the Worker that forwards the form to the CRM (worker/). Without it the form is not shown. */
+/** Address of the Firebase Function that forwards the form to the CRM (functions/). Without it the form is not shown. */
 const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
-/** Optional Cloudflare Turnstile site key. */
-const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '';
 const id = `cf-${lang}`;
 ---
 
@@ -89,8 +87,6 @@ const id = `cf-${lang}`;
           </label>
         </div>
 
-        {sitekey && <div class="cf-turnstile sm:col-span-2" data-sitekey={sitekey} data-language={lang} />}
-
         <div class="flex flex-wrap items-center gap-4 sm:col-span-2">
           <button type="submit" class="btn btn-brand">
             <Send aria-hidden="true" />
@@ -109,8 +105,6 @@ const id = `cf-${lang}`;
     </div>
   )
 }
-
-{sitekey && endpoint && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline />}
 
 <script>
   type Errors = Record<string, string>;
@@ -206,7 +200,6 @@ const id = `cf-${lang}`;
             interest: value('interest'),
             message: value('message'),
             website: String(data.get('website') ?? ''),
-            turnstile: String(data.get('cf-turnstile-response') ?? ''),
             startedAt,
             submissionId,
             page: location.origin + location.pathname,
@@ -231,8 +224,6 @@ const id = `cf-${lang}`;
         busy = false;
         button.disabled = false;
         label.textContent = sendText;
-        // A Turnstile token works once.
-        (window as { turnstile?: { reset: (el?: Element) => void } }).turnstile?.reset(form.querySelector('.cf-turnstile') ?? undefined);
       }
     });
 

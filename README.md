@@ -5,7 +5,7 @@ El contenido principal es el **produce fresco**. Los víveres Nezka van en una s
 
 - **Astro 7.4.13** genera páginas HTML estáticas: `/` (inicio), `/productos` (produce), `/nezka` (víveres Nezka) y las mismas en inglés bajo `/en`.
 - **Tailwind v4**, tipografía Figtree e iconos Lucide. El diseño sale de la tarjeta de presentación: ver `DESIGN.md` y `PRODUCT.md`.
-- **Firebase Hosting**, proyecto `web-elpidiojrproduce` (plan gratis).
+- **Firebase Hosting**, proyecto `web-elpidiojrproduce` (plan Blaze), más una Firebase Function para el formulario de contacto.
 
 ## Comandos
 
@@ -26,7 +26,7 @@ npm run check    # revisa tipos y construye en dist/
 | Fotos Nezka (`<Ref>.png`, fondo blanco) | `src/assets/products/` |
 | Colores y estilos compartidos | `src/styles/global.css` |
 | Páginas | `src/views/Home.astro`, `src/views/Catalog.astro` |
-| Formulario de contacto | `src/components/ContactForm.astro`, `worker/` |
+| Formulario de contacto | `src/components/ContactForm.astro`, `functions/` |
 
 Para agregar produce, añade una fila a `produce.json` con un `id` sin acentos (por ejemplo `lechuga-romana`). Si tiene foto, guárdala en `src/assets/produce/` y añade `"image": "../assets/produce/<archivo>.jpg"` a su fila.
 Para agregar un producto Nezka, añade su fila a `products.json` con su Ref. y pon la foto como
@@ -42,8 +42,8 @@ Para agregar un producto Nezka, añade su fila a `products.json` con su Ref. y p
 ## Formulario de contacto → CRM
 
 La sección de contacto tiene un formulario ("Escríbanos") que crea un negocio nuevo en **CRM Lead**.
-La página lo manda a un Worker de Cloudflare (`worker/`), que guarda la clave del CRM y la reenvía.
-La puesta en marcha está en [`worker/README.md`](worker/README.md). Mientras no exista la variable
+La página lo manda a la Firebase Function `contacto` (`functions/`), que guarda la clave del CRM y lo reenvía.
+La puesta en marcha está en [`functions/README.md`](functions/README.md). Mientras no exista la variable
 `PUBLIC_CONTACT_ENDPOINT` en GitHub, la página se publica sin el formulario.
 
 ## SEO
