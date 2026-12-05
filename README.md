@@ -26,6 +26,7 @@ npm run check    # revisa tipos y construye en dist/
 | Fotos Nezka (`<Ref>.png`, fondo blanco) | `src/assets/products/` |
 | Colores y estilos compartidos | `src/styles/global.css` |
 | Páginas | `src/views/Home.astro`, `src/views/Catalog.astro` |
+| Formulario de contacto | `src/components/ContactForm.astro`, `worker/` |
 
 Para agregar produce, añade una fila a `produce.json` con un `id` sin acentos (por ejemplo `lechuga-romana`). Si tiene foto, guárdala en `src/assets/produce/` y añade `"image": "../assets/produce/<archivo>.jpg"` a su fila.
 Para agregar un producto Nezka, añade su fila a `products.json` con su Ref. y pon la foto como
@@ -37,6 +38,13 @@ Para agregar un producto Nezka, añade su fila a `products.json` con su Ref. y p
 - **Fuentes**: Figtree se sirve desde `src/assets/fonts` con la API de fuentes de Astro, que precarga los archivos y ajusta una fuente de respaldo con las mismas medidas, para que el texto no salte al cargar.
 - **Precarga de páginas** (`prefetch`): al pasar el ratón o tocar un enlace, la página siguiente ya está descargada.
 - **Transiciones de vista** nativas entre páginas (`@view-transition`), sin JavaScript extra.
+
+## Formulario de contacto → CRM
+
+La sección de contacto tiene un formulario ("Escríbanos") que crea un negocio nuevo en **CRM Lead**.
+La página lo manda a un Worker de Cloudflare (`worker/`), que guarda la clave del CRM y la reenvía.
+La puesta en marcha está en [`worker/README.md`](worker/README.md). Mientras no exista la variable
+`PUBLIC_CONTACT_ENDPOINT` en GitHub, la página se publica sin el formulario.
 
 ## SEO
 

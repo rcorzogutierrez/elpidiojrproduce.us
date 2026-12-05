@@ -1,0 +1,16 @@
+# Cloudflare Worker that receives the site's contact form and forwards it to CRM Lead.
+# It keeps the CRM key (CRM_INTAKE_TOKEN) on the server: the key never reaches the browser.
+# Deployed by .github/workflows/contact-worker.yml. See worker/README.md.
+name = "elpidio-contacto"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Pages allowed to send the form (comma separated). "*.web.app" previews of this Firebase project are allowed too.
+ALLOWED_ORIGINS = "https://elpidiojrproduce.us,https://www.elpidiojrproduce.us,https://web-elpidiojrproduce.web.app,http://localhost:4321"
+CRM_INTAKE_URL = "https://crm-lead-follow-up.web.app/api/intake"
+
+# Secrets (set from GitHub by the workflow, or with `npx wrangler secret put <NAME>`):
+#   CRM_INTAKE_TOKEN  key from CRM Lead → Ajustes → Sitios web
+#   TURNSTILE_SECRET  optional, Cloudflare Turnstile secret key

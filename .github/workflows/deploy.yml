@@ -36,6 +36,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+        env:
+          # Contact form: address of the Worker in worker/ and, optionally, the Turnstile site key.
+          # Set them in GitHub → Settings → Secrets and variables → Actions → Variables.
+          # Without PUBLIC_CONTACT_ENDPOINT the form is not shown.
+          PUBLIC_CONTACT_ENDPOINT: ${{ vars.PUBLIC_CONTACT_ENDPOINT }}
+          PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY }}
       - name: Falta el secreto FIREBASE_SERVICE_ACCOUNT
         if: env.HAS_KEY != 'true'
         run: echo "::notice::Publicación omitida. Agrega el secreto FIREBASE_SERVICE_ACCOUNT en GitHub."

@@ -1,6 +1,7 @@
 ---
 import { Mail, MessageCircle, Navigation, Phone } from '@lucide/astro';
 import BusinessCard from './BusinessCard.astro';
+import ContactForm from './ContactForm.astro';
 import Wave from './Wave.astro';
 import { business, t, type Lang } from '../i18n';
 
@@ -41,6 +42,10 @@ const id = lang === 'es' ? 'contacto' : 'contact';
       <div class="mx-auto w-full max-w-lg" data-reveal style="--d:3">
         <BusinessCard lang={lang} />
       </div>
+    </div>
+
+    <div class="wrap mt-14">
+      <ContactForm lang={lang} />
     </div>
 
     <div class="wrap mt-14" data-reveal>
