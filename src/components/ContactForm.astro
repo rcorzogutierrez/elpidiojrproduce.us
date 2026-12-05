@@ -1,0 +1,307 @@
+---
+import { Send } from '@lucide/astro';
+import { messages, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const f = t(lang).contact.form;
+// The CRM is in Spanish, so the interest arrives in Spanish whatever the page language.
+const interestValues = messages.es.contact.form.interests;
+
+/** Address of the Firebase Function that forwards the form to the CRM (functions/). Without it the form is not shown. */
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
+const id = `cf-${lang}`;
+---
+
+{
+  endpoint && (
+    <div class="rounded-[2rem] bg-paper p-6 text-ink shadow-2xl shadow-black/30 sm:p-10" data-reveal>
+      <h3 class="display text-3xl text-brand-600 sm:text-4xl">{f.title}</h3>
+      <p class="mt-2 text-lg text-ink-muted">{f.lead}</p>
+
+      <form
+        class="contact-form mt-6 grid gap-5 sm:grid-cols-2"
+        data-endpoint={endpoint}
+        data-errors={JSON.stringify(f.errors)}
+        data-sending={f.sending}
+        novalidate>
+        <div class="field">
+          <label for={`${id}-name`}>
+            {f.name} <span class="req">({f.required})</span>
+          </label>
+          <input id={`${id}-name`} name="name" required minlength="2" maxlength="120" autocomplete="name" />
+          <p class="err" id={`${id}-name-err`} data-for="name" />
+        </div>
+        <div class="field">
+          <label for={`${id}-company`}>{f.company}</label>
+          <input id={`${id}-company`} name="company" maxlength="120" autocomplete="organization" />
+        </div>
+        <div class="field">
+          <label for={`${id}-phone`}>{f.phone}</label>
+          <input
+            id={`${id}-phone`}
+            name="phone"
+            type="tel"
+            maxlength="40"
+            autocomplete="tel"
+            inputmode="tel"
+            aria-describedby={`${id}-contact-hint`}
+          />
+          <p class="err" data-for="phone" />
+        </div>
+        <div class="field">
+          <label for={`${id}-email`}>{f.email}</label>
+          <input
+            id={`${id}-email`}
+            name="email"
+            type="email"
+            maxlength="160"
+            autocomplete="email"
+            aria-describedby={`${id}-contact-hint`}
+          />
+          <p class="err" data-for="email" />
+        </div>
+        <p id={`${id}-contact-hint`} class="contact-hint -mt-2 text-sm text-ink-muted sm:col-span-2">
+          {f.contactHint}
+        </p>
+        <div class="field sm:col-span-2">
+          <label for={`${id}-interest`}>{f.interest}</label>
+          <select id={`${id}-interest`} name="interest">
+            {f.interests.map((label, i) => (
+              <option value={interestValues[i]}>{label}</option>
+            ))}
+          </select>
+        </div>
+        <div class="field sm:col-span-2">
+          <label for={`${id}-message`}>{f.message}</label>
+          <textarea id={`${id}-message`} name="message" rows="4" maxlength="2000" placeholder={f.messageHint} />
+        </div>
+
+        {/* Hidden from people; bots fill it in. */}
+        <div class="hp" aria-hidden="true">
+          <label>
+            Website <input name="website" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 sm:col-span-2">
+          <button type="submit" class="btn btn-brand">
+            <Send aria-hidden="true" />
+            <span class="label">{f.send}</span>
+          </button>
+          <p class="status font-semibold" role="status" aria-live="polite" />
+        </div>
+      </form>
+
+      <div class="sent hidden" role="status" tabindex="-1">
+        <p class="mt-6 rounded-2xl bg-fresh-50 p-5 text-lg font-bold text-fresh-700">{f.sent}</p>
+        <button type="button" class="another btn btn-outline mt-4">
+          {f.another}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  type Errors = Record<string, string>;
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form.contact-form')) {
+    const box = form.parentElement!;
+    const sent = box.querySelector<HTMLElement>('.sent')!;
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const label = button.querySelector<HTMLElement>('.label')!;
+    const sendText = label.textContent ?? '';
+    const errors = JSON.parse(form.dataset.errors ?? '{}') as Errors;
+    let startedAt = Date.now();
+    let submissionId = crypto.randomUUID();
+    let busy = false;
+
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | null;
+    const value = (name: string) => field(name)?.value.trim() ?? '';
+
+    const hint = form.querySelector<HTMLElement>('.contact-hint')!;
+
+    function showError(name: string, text: string) {
+      if (name === 'contact') {
+        // The hint under phone and email already says it: turn it red instead of repeating it.
+        hint.classList.add('is-error');
+        field('phone')?.setAttribute('aria-invalid', 'true');
+        field('email')?.setAttribute('aria-invalid', 'true');
+        field('phone')?.focus();
+        return;
+      }
+      const input = field(name);
+      const slot = form.querySelector<HTMLElement>(`.err[data-for="${name}"]`);
+      if (input && slot) {
+        slot.id ||= `${input.id}-err`;
+        slot.textContent = text;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), slot.id].filter(Boolean).join(' '));
+        input.focus();
+      } else {
+        status.textContent = text;
+      }
+    }
+
+    function clearErrors() {
+      status.textContent = '';
+      hint.classList.remove('is-error');
+      for (const name of ['phone', 'email']) field(name)?.removeAttribute('aria-invalid');
+      for (const slot of form.querySelectorAll<HTMLElement>('.err')) {
+        slot.textContent = '';
+        const input = field(slot.dataset.for!);
+        if (!input) continue;
+        input.removeAttribute('aria-invalid');
+        const rest = (input.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== slot.id);
+        if (rest.length) input.setAttribute('aria-describedby', rest.join(' '));
+        else input.removeAttribute('aria-describedby');
+      }
+    }
+
+    function validate(): string | null {
+      if (value('name').length < 2) return 'name';
+      const email = value('email');
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'email';
+      const phone = value('phone');
+      if (phone && phone.replace(/\D/g, '').length < 6) return 'phone';
+      if (!email && !phone) return 'contact';
+      return null;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      clearErrors();
+      const problem = validate();
+      if (problem) {
+        showError(problem, errors[problem]);
+        return;
+      }
+
+      busy = true;
+      button.disabled = true;
+      label.textContent = form.dataset.sending ?? sendText;
+      const params = new URLSearchParams(location.search);
+      const data = new FormData(form);
+      try {
+        const res = await fetch(form.dataset.endpoint!, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            name: value('name'),
+            company: value('company'),
+            phone: value('phone'),
+            email: value('email'),
+            interest: value('interest'),
+            message: value('message'),
+            website: String(data.get('website') ?? ''),
+            startedAt,
+            submissionId,
+            page: location.origin + location.pathname,
+            utmSource: params.get('utm_source') ?? '',
+            utmMedium: params.get('utm_medium') ?? '',
+            utmCampaign: params.get('utm_campaign') ?? '',
+          }),
+        });
+        const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (res.ok && out.ok) {
+          form.hidden = true;
+          sent.classList.remove('hidden');
+          sent.focus();
+          return;
+        }
+        const code = out.error ?? '';
+        if (code in errors && code !== 'generic') showError(code, errors[code]);
+        else status.textContent = errors.generic;
+      } catch {
+        status.textContent = errors.generic;
+      } finally {
+        busy = false;
+        button.disabled = false;
+        label.textContent = sendText;
+      }
+    });
+
+    sent.querySelector('.another')!.addEventListener('click', () => {
+      form.reset();
+      clearErrors();
+      startedAt = Date.now();
+      submissionId = crypto.randomUUID();
+      sent.classList.add('hidden');
+      form.hidden = false;
+      field('name')?.focus();
+    });
+  }
+</script>
+
+<style>
+  .field {
+    display: grid;
+    gap: 0.375rem;
+    align-content: start;
+  }
+  .field label {
+    font-weight: 700;
+  }
+  .req {
+    font-weight: 500;
+    font-size: 0.875rem;
+    color: var(--color-ink-muted);
+  }
+  .field :is(input, select, textarea) {
+    width: 100%;
+    min-height: 3rem;
+    border: 2px solid var(--color-line);
+    border-radius: 0.875rem;
+    background: white;
+    padding: 0.625rem 0.875rem;
+    font: inherit;
+    color: var(--color-ink);
+    transition: border-color 150ms;
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .field :is(input, select, textarea):hover {
+    border-color: var(--color-gold-600);
+  }
+  .field :is(input, select, textarea):focus-visible {
+    border-color: var(--color-brand-600);
+    outline-offset: 1px;
+  }
+  .field [aria-invalid='true'] {
+    border-color: var(--color-accent-600);
+  }
+  .err {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-accent-600);
+  }
+  .err:empty,
+  .status:empty {
+    display: none;
+  }
+  .contact-hint.is-error {
+    font-weight: 700;
+    color: var(--color-accent-600);
+  }
+  .status {
+    color: var(--color-accent-600);
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  button:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+</style>

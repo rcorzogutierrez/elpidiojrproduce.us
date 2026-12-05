@@ -34,8 +34,18 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
       - run: npm ci
       - run: npm run check
+        env:
+          # Contact form: address of the Firebase Function in functions/ (set it in GitHub →
+          # Settings → Secrets and variables → Actions → Variables). Without it the form is not shown.
+          PUBLIC_CONTACT_ENDPOINT: ${{ vars.PUBLIC_CONTACT_ENDPOINT }}
+      - name: Probar la función del formulario
+        working-directory: functions
+        run: npm ci && npm test && npm run build
       - name: Falta el secreto FIREBASE_SERVICE_ACCOUNT
         if: env.HAS_KEY != 'true'
         run: echo "::notice::Publicación omitida. Agrega el secreto FIREBASE_SERVICE_ACCOUNT en GitHub."
