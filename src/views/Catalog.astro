@@ -5,7 +5,8 @@ import Contact from '../components/Contact.astro';
 import Wave from '../components/Wave.astro';
 import ProductCard from '../components/ProductCard.astro';
 import ProduceCard from '../components/ProduceCard.astro';
-import { products } from '../products';
+import { products, showcase } from '../products';
+import { formatDate } from '../live';
 import { produce } from '../produce';
 import { business, categories, produceCategories, t, type Lang } from '../i18n';
 
@@ -24,14 +25,24 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
   id,
   label: kind === 'produce' ? m.produceCategories[id as keyof typeof m.produceCategories] : m.categories[id as keyof typeof m.categories],
   count: items.filter((x) => x.category === id).length,
-}));
+})).filter((g) => g.count > 0);
+// Nezka: what the app published last (null when it couldn't be read; then no note, no prices).
+const live = kind === 'nezka' ? showcase : null;
+const lead = live?.showPrices ? m.products.leadPrices : p.lead;
 ---
 
 <Base lang={lang} route={kind === 'produce' ? 'products' : 'nezka'} title={p.title} description={p.description}>
   <section class="gold-field relative overflow-hidden" aria-labelledby="catalog-title">
     <div class="wrap pt-10 pb-4 sm:pt-14">
       <h1 id="catalog-title" class="catalog-h1 display text-[clamp(2.75rem,8vw,5.5rem)] text-brand-600">{p.h1}</h1>
-      <p class="catalog-lead mt-3 max-w-[56ch] text-lg font-medium">{p.lead}</p>
+      <p id="catalog-lead" class="catalog-lead mt-3 max-w-[56ch] text-lg font-medium">{lead}</p>
+      {
+        live && (
+          <p id="catalog-updated" class="catalog-lead mt-1.5 text-sm text-ink">
+            {m.products.updated(formatDate(live.publishedAt, lang), live.showPrices)}
+          </p>
+        )
+      }
     </div>
     <Wave class="h-12! sm:h-16!" />
     <div class="h-3 bg-accent-600"></div>
@@ -55,13 +66,13 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
       <fieldset>
         <legend class="mb-2 text-sm font-semibold">{c.filter}</legend>
         <div class="flex flex-wrap gap-2">
-          <label class="chip">
+          <label class="chip" data-chip="">
             <input type="radio" name="category" value="" checked class="sr-only" />
             <span>{c.all} <span class="count">{items.length}</span></span>
           </label>
           {
             groups.map((g) => (
-              <label class="chip">
+              <label class="chip" data-chip={g.id}>
                 <input type="radio" name="category" value={g.id} class="sr-only" />
                 <span>
                   {g.label} <span class="count">{g.count}</span>
@@ -78,7 +89,21 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
     </p>
 
     <h2 class="sr-only">{p.h1}</h2>
-    <ul id="catalog" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+    <ul
+      id="catalog"
+      data-kind={kind}
+      data-lang={lang}
+      data-published={live?.publishedAt ?? ''}
+      data-labels={kind === 'nezka'
+        ? JSON.stringify({
+            leadPrices: m.products.leadPrices,
+            lead: p.lead,
+            updatedPrices: m.products.updated('{d}', true),
+            updatedList: m.products.updated('{d}', false),
+            price: m.products.price('{p}'),
+          })
+        : undefined}
+      class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {
         kind === 'produce'
           ? produce.map((x, i) => <ProduceCard item={x} lang={lang} index={i} />)
@@ -154,7 +179,8 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
 
 <script define:vars={{ countLabels: { one: c.count(1), many: c.count(2).replace('2', '{n}') } }}>
   const form = document.getElementById('catalog-filters');
-  const items = [...document.querySelectorAll('#catalog .product')];
+  // Read on every pass: the live update (below) can remove products that are no longer on sale.
+  const products = () => [...document.querySelectorAll('#catalog .product')];
   const status = document.getElementById('catalog-status');
   const empty = document.getElementById('catalog-empty');
   const normalize = (s) =>
@@ -165,7 +191,7 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
     const words = normalize(String(data.get('q') ?? '')).split(/\s+/).filter(Boolean);
     const category = String(data.get('category') ?? '');
     let shown = 0;
-    for (const item of items) {
+    for (const item of products()) {
       const match =
         (!category || item.dataset.category === category) &&
         words.every((w) => item.dataset.search.includes(w));
@@ -191,4 +217,11 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
   form.addEventListener('input', apply);
   form.addEventListener('submit', (e) => e.preventDefault());
   if (initial.size) apply();
+  // The live update asks for a new pass after it changes the list.
+  document.addEventListener('catalog:changed', apply);
+</script>
+
+<script>
+  import { refresh } from '../live-catalog';
+  refresh();
 </script>

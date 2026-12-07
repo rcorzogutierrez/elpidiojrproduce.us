@@ -33,5 +33,7 @@ export default defineConfig({
       i18n: { defaultLocale: 'es', locales: { es: 'es-US', en: 'en-US' } },
     }),
   ],
+  // Photos of products published from the app that the site doesn't have yet (see src/products.ts).
+  image: { domains: ['firebasestorage.googleapis.com'] },
   vite: { plugins: [tailwindcss()] },
 });

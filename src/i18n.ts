@@ -39,6 +39,8 @@ export const categories = [
   'dairy',
   'pantry',
   'supplies',
+  /** Products published from the app that the site has no group for yet. */
+  'other',
 ] as const;
 export type Category = (typeof categories)[number];
 
@@ -152,6 +154,13 @@ const es = {
     searchPlaceholder: 'Ej. galletas, coco, arroz',
     pack: (p: string) => `Caja: ${p}`,
     ref: 'Ref.',
+    /** Lead when the app publishes prices. */
+    leadPrices: 'Precios al por mayor, por caja.',
+    /** Subtle note under the lead with the date of the last publication from the app. */
+    updated: (date: string, prices: boolean) =>
+      prices ? `Precios actualizados el ${date}. Sujetos a cambio.` : `Lista actualizada el ${date}.`,
+    perBox: 'caja',
+    price: (p: string) => `${p} la caja`,
   },
   produceCategories: {
     greens: 'Hojas verdes',
@@ -168,6 +177,7 @@ const es = {
     dairy: 'Lácteos y café',
     pantry: 'Despensa',
     supplies: 'Desechables',
+    other: 'Otros',
   } satisfies Record<Category, string>,
   footer: {
     tagline: 'Calidad y confianza desde 2003. Entregamos en todo Miami-Dade.',
@@ -277,6 +287,11 @@ const en: typeof es = {
     searchPlaceholder: 'E.g. cookies, coconut, rice',
     pack: (p: string) => `Case: ${p}`,
     ref: 'Ref.',
+    leadPrices: 'Wholesale prices, per case.',
+    updated: (date: string, prices: boolean) =>
+      prices ? `Prices updated ${date}. Subject to change.` : `List updated ${date}.`,
+    perBox: 'case',
+    price: (p: string) => `${p} per case`,
   },
   produceCategories: {
     greens: 'Leafy greens',
@@ -293,6 +308,7 @@ const en: typeof es = {
     dairy: 'Dairy & coffee',
     pantry: 'Pantry',
     supplies: 'Disposables',
+    other: 'Other',
   },
   footer: {
     tagline: 'Trust & quality since 2003. Delivering to all of Miami-Dade.',
