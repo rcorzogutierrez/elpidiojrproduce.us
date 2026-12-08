@@ -35,11 +35,20 @@
         ]
       },
       {
-        "source": "**/*.@(png|ico|webp)",
+        "source": "/*.@(png|ico|webp|svg)",
         "headers": [
           {
             "key": "Cache-Control",
             "value": "public, max-age=86400"
+          }
+        ]
+      },
+      {
+        "regex": "^/[^.]*$|\\.html$",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300, s-maxage=3600"
           }
         ]
       },
