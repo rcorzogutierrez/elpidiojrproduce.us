@@ -12,7 +12,7 @@ export interface Product {
   name: Entry['name'];
   size: string;
   pack: string;
-  /** Local photo, or the app's photo URL for products the site doesn't have yet. */
+  /** The app's photo when it has one (so new photos show up), otherwise the site's own. */
   image?: ImageMetadata | string;
   /** Price per box, only when the app publishes prices. */
   price?: number;
@@ -32,10 +32,11 @@ export const showcase: Showcase | null = await fetchShowcase();
 function merge(list: Product[], live: Showcase | null): Product[] {
   if (!live) return list;
   const byRef = new Map(list.map((p) => [refKey(p.ref), p]));
-  // The app decides what is for sale and in which order; the site adds its names and photos.
+  // The app decides what is for sale, in which order, and with which photo; the site adds its
+  // names in both languages, and its own photo when the app has none.
   return live.items.map((item) => {
     const mine = byRef.get(refKey(item.ref));
-    if (mine) return { ...mine, price: item.price };
+    if (mine) return { ...mine, image: item.photoUrl || mine.image, price: item.price };
     // A product the site doesn't know yet: the app's description in both languages.
     return {
       ref: item.ref,
@@ -56,6 +57,7 @@ export const products: Product[] = merge(own, showcase);
 /** Products shown on the home page (those still on sale). */
 export const featuredRefs = ['02', '26', '70', '11'];
 const onSale = new Set(products.map((p) => refKey(p.ref)));
+// These keep the site's own cut-out photos, which sit on the gold panel without a white box.
 export const featured = featuredRefs.flatMap((ref) =>
   own.filter((p) => refKey(p.ref) === refKey(ref) && onSale.has(refKey(ref))),
 );
