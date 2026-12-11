@@ -3,8 +3,16 @@ import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
+const SITE = 'https://elpidiojrproduce.us';
+// Spanish page, English page. Slugs differ (/productos, /en/products), so the pairs are listed by hand.
+const PAGE_PAIRS = [
+  ['/', '/en'],
+  ['/productos', '/en/products'],
+  ['/nezka', '/en/nezka'],
+];
+
 export default defineConfig({
-  site: 'https://elpidiojrproduce.us',
+  site: SITE,
   trailingSlash: 'never',
   build: { format: 'file' },
   // Links are fetched ahead when the visitor hovers or touches them, so pages open instantly.
@@ -29,8 +37,20 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
+    // Each page lists its Spanish and English versions, the same hreflang links as the page head (Base.astro).
     sitemap({
-      i18n: { defaultLocale: 'es', locales: { es: 'es-US', en: 'en-US' } },
+      serialize(item) {
+        const path = new URL(item.url).pathname.replace(/\/$/, '') || '/';
+        const pair = PAGE_PAIRS.find(([es, en]) => es === path || en === path);
+        if (!pair) return item;
+        const [es, en] = pair.map((p) => SITE + (p === '/' ? '/' : p));
+        item.links = [
+          { lang: 'es', url: es },
+          { lang: 'en', url: en },
+          { lang: 'x-default', url: es },
+        ];
+        return item;
+      },
     }),
   ],
   // Photos of products published from the app that the site doesn't have yet (see src/products.ts).
