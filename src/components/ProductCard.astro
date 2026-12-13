@@ -47,14 +47,17 @@ const imageClass =
     }
   </div>
   <h3 class="mt-3 line-clamp-2 min-h-[2lh] text-[0.9375rem] leading-snug font-bold" title={name}>{name}</h3>
-  <p class="mt-1 min-h-[1lh] truncate text-sm text-ink-muted">
+  <p class="mt-1 text-sm text-ink-muted">
     {product.size}{product.size && product.pack ? ' · ' : ''}{product.pack ? m.products.pack(product.pack) : ''}
   </p>
-  <p class="price mt-1.5 text-base font-bold text-brand-600 tabular-nums" hidden={product.price === undefined}>
-    {product.price !== undefined && m.products.price(formatPrice(product.price))}
-  </p>
-  <div class="mt-auto flex items-center justify-between gap-2 pt-3 text-xs">
-    <span class="rounded-md bg-fresh-50 px-2 py-1 font-bold text-fresh-700">{m.categories[product.category]}</span>
-    <span class="text-ink-muted">{m.products.ref} {product.ref}</span>
+  {/* Price, category and Ref. sit at the bottom, so they line up across a row. */}
+  <div class="mt-auto">
+    <p class="price pt-1.5 text-base font-bold text-brand-600 tabular-nums" hidden={product.price === undefined}>
+      {product.price !== undefined && m.products.price(formatPrice(product.price))}
+    </p>
+    <div class="flex items-center justify-between gap-2 pt-3 text-xs">
+      <span class="rounded-md bg-fresh-50 px-2 py-1 font-bold text-fresh-700">{m.categories[product.category]}</span>
+      <span class="text-ink-muted">{m.products.ref} {product.ref}</span>
+    </div>
   </div>
 </li>
