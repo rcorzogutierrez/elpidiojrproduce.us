@@ -20,8 +20,11 @@ const searchText = [product.brand, product.name.es, product.name.en, product.siz
   .toLowerCase()
   .normalize('NFD')
   .replace(/\p{Diacritic}/gu, '');
+// Every photo is drawn into the same white square (contain, never cropped), so jars, cans and
+// flat packs keep their whole shape and all cards line up.
+const BOX = 240;
 const imageClass =
-  'max-h-full w-auto max-w-full object-contain transition-[scale] duration-300 ease-(--ease-out-expo) group-hover:scale-105 motion-reduce:transition-none';
+  'size-full min-h-0 object-contain transition-[scale] duration-300 ease-(--ease-out-expo) group-hover:scale-105 motion-reduce:transition-none';
 ---
 
 <li
@@ -32,26 +35,29 @@ const imageClass =
   data-search={searchText}
   data-ref={refKey(product.ref)}
 >
-  <div class="grid h-32 place-items-center sm:h-44">
+  <div class="flex aspect-square items-center justify-center overflow-hidden bg-white p-2 sm:p-5">
     {
       typeof product.image === 'string' ? (
-        <Image src={product.image} inferSize alt="" height={176} densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
+        <Image src={product.image} inferSize alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
       ) : product.image ? (
-        <Image src={product.image} alt="" height={176} densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
+        <Image src={product.image} alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
       ) : (
         <Package aria-hidden="true" class="size-14 text-gold-300" />
       )
     }
   </div>
-  <h3 class="mt-3 text-[0.9375rem] leading-snug font-bold">{name}</h3>
+  <h3 class="mt-3 line-clamp-2 min-h-[2lh] text-[0.9375rem] leading-snug font-bold" title={name}>{name}</h3>
   <p class="mt-1 text-sm text-ink-muted">
     {product.size}{product.size && product.pack ? ' · ' : ''}{product.pack ? m.products.pack(product.pack) : ''}
   </p>
-  <p class="price mt-1.5 text-base font-bold text-brand-600 tabular-nums" hidden={product.price === undefined}>
-    {product.price !== undefined && m.products.price(formatPrice(product.price))}
-  </p>
-  <div class="mt-auto flex items-center justify-between gap-2 pt-3 text-xs">
-    <span class="rounded-md bg-fresh-50 px-2 py-1 font-bold text-fresh-700">{m.categories[product.category]}</span>
-    <span class="text-ink-muted">{m.products.ref} {product.ref}</span>
+  {/* Price, category and Ref. sit at the bottom, so they line up across a row. */}
+  <div class="mt-auto">
+    <p class="price pt-1.5 text-base font-bold text-brand-600 tabular-nums" hidden={product.price === undefined}>
+      {product.price !== undefined && m.products.price(formatPrice(product.price))}
+    </p>
+    <div class="flex items-center justify-between gap-2 pt-3 text-xs">
+      <span class="rounded-md bg-fresh-50 px-2 py-1 font-bold text-fresh-700">{m.categories[product.category]}</span>
+      <span class="text-ink-muted">{m.products.ref} {product.ref}</span>
+    </div>
   </div>
 </li>
