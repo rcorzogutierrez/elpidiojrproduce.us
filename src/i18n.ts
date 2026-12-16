@@ -160,7 +160,9 @@ const es = {
     updated: (date: string, prices: boolean) =>
       prices ? `Precios actualizados el ${date}. Sujetos a cambio.` : `Lista actualizada el ${date}.`,
     perBox: 'caja',
-    price: (p: string) => `${p} la caja`,
+    price: (p: string) => `${p} la caja · FOB`,
+    /** Under the list when prices show: Nezka prices are FOB, delivery is charged apart. */
+    fob: 'Precios FOB Miami, FL. Delivery no incluido.',
   },
   produceCategories: {
     greens: 'Hojas verdes',
@@ -291,7 +293,8 @@ const en: typeof es = {
     updated: (date: string, prices: boolean) =>
       prices ? `Prices updated ${date}. Subject to change.` : `List updated ${date}.`,
     perBox: 'case',
-    price: (p: string) => `${p} per case`,
+    price: (p: string) => `${p} per case · FOB`,
+    fob: 'Prices FOB Miami, FL. Delivery not included.',
   },
   produceCategories: {
     greens: 'Leafy greens',
