@@ -111,6 +111,14 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
       }
     </ul>
 
+    {
+      kind === 'nezka' && (
+        <p id="catalog-fob" class="mt-4 text-sm font-semibold text-ink" hidden={!live?.showPrices}>
+          {m.products.fob}
+        </p>
+      )
+    }
+
     <p id="catalog-empty" class="rounded-2xl border-2 border-dashed border-gold-300 bg-white p-8 text-center font-semibold" hidden>
       {c.empty}
     </p>

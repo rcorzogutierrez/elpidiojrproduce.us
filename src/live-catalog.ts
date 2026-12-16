@@ -59,6 +59,8 @@ export async function refresh(): Promise<void> {
     const date = formatDate(live.publishedAt, lang);
     note.textContent = (live.showPrices ? labels.updatedPrices : labels.updatedList).replace('{d}', date);
   }
+  const fob = document.getElementById('catalog-fob');
+  if (fob) fob.hidden = !live.showPrices;
   list.dataset.published = live.publishedAt;
   document.dispatchEvent(new Event('catalog:changed'));
 }
