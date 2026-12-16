@@ -1,9 +1,11 @@
 /**
  * Runs in the browser on the Nezka page: reads what the app published (see live.ts) and, if it
- * changed after this page was built, hides products no longer on sale, updates prices and the
- * "updated on" note. If the request fails, the page stays as it was built.
+ * changed after this page was built, hides products no longer on sale, adds the new ones (in the
+ * app's order, under "Other" until the site gets their category), updates prices and the
+ * "updated on" note. The next site build then draws them with optimized photos, for Google too.
+ * If the request fails, the page stays as it was built.
  */
-import { fetchShowcase, formatDate, formatPrice, refKey } from './live';
+import { fetchShowcase, formatDate, formatPrice, refKey, type LiveItem } from './live';
 
 interface Labels {
   leadPrices: string;
@@ -11,6 +13,36 @@ interface Labels {
   updatedPrices: string;
   updatedList: string;
   price: string;
+  pack: string;
+  ref: string;
+  other: string;
+}
+
+const searchText = (...parts: string[]) =>
+  parts.join(' ').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
+/** A card for a product the page doesn't have yet, from the template in Catalog.astro. */
+function newCard(template: HTMLTemplateElement, item: LiveItem, labels: Labels): HTMLElement {
+  const card = (template.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
+  const set = (selector: string, text: string) => {
+    const el = card.querySelector<HTMLElement>(selector);
+    if (el) el.textContent = text;
+  };
+  card.dataset.ref = refKey(item.ref);
+  card.dataset.search = searchText(item.description, item.size, item.ref);
+  set('.name', item.description);
+  card.querySelector('.name')?.setAttribute('title', item.description);
+  set('.meta', [item.size, item.pack && labels.pack.replace('{p}', item.pack)].filter(Boolean).join(' · '));
+  set('.category', labels.other);
+  set('.ref', `${labels.ref} ${item.ref}`);
+  const photo = card.querySelector<HTMLImageElement>('.photo');
+  if (photo && item.photoUrl) {
+    photo.src = item.photoUrl;
+    card.querySelector('.no-photo')?.remove();
+  } else {
+    photo?.remove();
+  }
+  return card;
 }
 
 export async function refresh(): Promise<void> {
@@ -22,6 +54,26 @@ export async function refresh(): Promise<void> {
   const labels = JSON.parse(list.dataset.labels) as Labels;
   const lang = list.dataset.lang === 'en' ? 'en' : 'es';
   const byRef = new Map(live.items.map((i) => [refKey(i.ref), i]));
+
+  // New products go right after the one the app lists before them.
+  const template = document.getElementById('catalog-card');
+  if (template instanceof HTMLTemplateElement) {
+    const cards = new Map(
+      [...list.querySelectorAll<HTMLElement>('.product')].map((c) => [c.dataset.ref ?? '', c]),
+    );
+    let previous: HTMLElement | undefined;
+    for (const item of live.items) {
+      const key = refKey(item.ref);
+      let card = cards.get(key);
+      if (!card) {
+        card = newCard(template, item, labels);
+        cards.set(key, card);
+        if (previous) previous.after(card);
+        else list.prepend(card);
+      }
+      previous = card;
+    }
+  }
 
   for (const card of list.querySelectorAll<HTMLElement>('.product')) {
     const item = byRef.get(card.dataset.ref ?? '');

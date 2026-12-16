@@ -1,5 +1,5 @@
 ---
-import { MessageCircle, Search } from '@lucide/astro';
+import { MessageCircle, Package, Search } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import Wave from '../components/Wave.astro';
@@ -101,6 +101,9 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
             updatedPrices: m.products.updated('{d}', true),
             updatedList: m.products.updated('{d}', false),
             price: m.products.price('{p}'),
+            pack: m.products.pack('{p}'),
+            ref: m.products.ref,
+            other: m.categories.other,
           })
         : undefined}
       class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
@@ -110,6 +113,39 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
           : products.map((x, i) => <ProductCard product={x} lang={lang} index={i} />)
       }
     </ul>
+
+    {
+      kind === 'nezka' && (
+        /* A product the app published after this page was built (see live-catalog.ts): the same
+           card as ProductCard, filled in the browser. */
+        <template id="catalog-card">
+          <li
+            class="product group is-in flex flex-col rounded-3xl border border-line bg-white p-3 hover:-translate-y-1.5 hover:shadow-[0_18px_30px_-18px_rgb(92_8_11/0.45)] sm:p-4"
+            data-reveal
+            data-category="other">
+            <div class="flex aspect-square items-center justify-center overflow-hidden bg-white p-2 sm:p-5">
+              <img
+                alt=""
+                width="240"
+                height="240"
+                loading="lazy"
+                decoding="async"
+                class="photo size-full min-h-0 object-contain transition-[scale] duration-300 ease-(--ease-out-expo) group-hover:scale-105 motion-reduce:transition-none" />
+              <Package aria-hidden="true" class="no-photo size-14 text-gold-300" />
+            </div>
+            <h3 class="name mt-3 line-clamp-2 min-h-[2lh] text-[0.9375rem] leading-snug font-bold"></h3>
+            <p class="meta mt-1 text-sm text-ink-muted"></p>
+            <div class="mt-auto">
+              <p class="price pt-1.5 text-base font-bold text-brand-600 tabular-nums" hidden></p>
+              <div class="flex items-center justify-between gap-2 pt-3 text-xs">
+                <span class="category rounded-md bg-fresh-50 px-2 py-1 font-bold text-fresh-700"></span>
+                <span class="ref text-ink-muted"></span>
+              </div>
+            </div>
+          </li>
+        </template>
+      )
+    }
 
     {
       kind === 'nezka' && (
