@@ -5,6 +5,7 @@ import Contact from '../components/Contact.astro';
 import Wave from '../components/Wave.astro';
 import ProductCard from '../components/ProductCard.astro';
 import ProduceCard from '../components/ProduceCard.astro';
+import QuoteBuilder from '../components/QuoteBuilder.astro';
 import { products, showcase } from '../products';
 import { formatDate } from '../live';
 import { produce } from '../produce';
@@ -169,6 +170,7 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
   </section>
 
   <Contact lang={lang} />
+  {kind === 'nezka' && <QuoteBuilder lang={lang} />}
 </Base>
 
 <style>

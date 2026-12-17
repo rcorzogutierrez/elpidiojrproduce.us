@@ -1,0 +1,1006 @@
+---
+import { ClipboardList, Info, Send, X } from '@lucide/astro';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+/**
+ * Nezka quote: an "Add" button on every product card turns into a cases counter, a bar at the
+ * bottom shows the running total, and the panel sends the quote to the CRM through the same
+ * `contacto` function as the contact form (see quote.ts). Without the function's address the
+ * site has no form, so there is no quote either.
+ */
+const { lang } = Astro.props;
+const q = t(lang).quote;
+const errors = t(lang).contact.form.errors;
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
+const labels = {
+  add: q.add,
+  addTo: q.addTo('{n}'),
+  less: q.less('{n}'),
+  more: q.more('{n}'),
+  boxesOf: q.boxesOf('{n}'),
+  boxes: q.boxes,
+  summary: q.summary(1111, 2222),
+  title: q.title,
+  titleNoPrices: q.titleNoPrices,
+  barNoPrices: q.barNoPrices,
+  open: q.open,
+  openNoPrices: q.openNoPrices,
+  perBox: q.perBox('{p}'),
+  noPrice: q.noPrice,
+  remove: q.remove('{n}'),
+  note: q.note,
+  noteNoPrices: q.noteNoPrices,
+  send: q.send,
+  sendNoPrices: q.sendNoPrices,
+  sending: q.sending,
+  summaryOne: q.summary(1, 1),
+};
+---
+
+{
+  endpoint && (
+    <>
+      <div id="quote-bar" class="q-bar on-dark" hidden>
+        <div class="q-bar-in">
+          <p class="q-bar-text">
+            <b class="q-bar-title">{q.title}</b>
+            <span class="q-bar-summary" aria-live="polite" />
+          </p>
+          <p class="q-bar-total" aria-live="polite" />
+          <button type="button" class="q-open" aria-haspopup="dialog" aria-controls="quote-dialog">
+            <ClipboardList aria-hidden="true" />
+            <span class="q-open-long">{q.open}</span>
+            <span class="q-open-short">{q.openShort}</span>
+          </button>
+        </div>
+      </div>
+
+      <dialog
+        id="quote-dialog"
+        class="q-panel"
+        aria-labelledby="quote-title"
+        data-endpoint={endpoint}
+        data-labels={JSON.stringify(labels)}
+        data-errors={JSON.stringify(errors)}>
+        <div class="q-head">
+          <h2 id="quote-title" tabindex="-1">{q.title}</h2>
+          <button type="button" class="q-close" aria-label={q.close}>
+            <X aria-hidden="true" />
+          </button>
+        </div>
+
+        <form class="q-form" novalidate>
+          <div class="q-body">
+            <h3 class="q-sec">{q.products}</h3>
+            <ul class="q-lines" />
+            <p class="q-empty" hidden>{q.empty}</p>
+            <dl class="q-tot">
+              <div>
+                <dt>{q.productsCount}</dt>
+                <dd class="q-tot-products" />
+              </div>
+              <div>
+                <dt>{q.boxesCount}</dt>
+                <dd class="q-tot-boxes" />
+              </div>
+              <div class="q-tot-big">
+                <dt>{q.total}</dt>
+                <dd class="q-tot-money" />
+              </div>
+            </dl>
+            <p class="q-note">
+              <Info aria-hidden="true" />
+              <span class="q-note-text">{q.note}</span>
+            </p>
+
+            <h3 class="q-sec q-sec-data">{q.yourData}</h3>
+            <div class="q-fields">
+              <div class="q-field q-full">
+                <label for="q-name">{q.name} *</label>
+                <input id="q-name" name="name" required minlength="2" maxlength="120" autocomplete="name" />
+                <p class="q-err" data-for="name" />
+              </div>
+              <div class="q-field">
+                <label for="q-phone">{q.phone}</label>
+                <input id="q-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" inputmode="tel" aria-describedby="q-contact-hint" />
+                <p class="q-err" data-for="phone" />
+              </div>
+              <div class="q-field">
+                <label for="q-email">{q.email}</label>
+                <input id="q-email" name="email" type="email" maxlength="160" autocomplete="email" aria-describedby="q-contact-hint" />
+                <p class="q-err" data-for="email" />
+              </div>
+              <p id="q-contact-hint" class="q-hint q-full">{q.contactHint}</p>
+              <div class="q-field q-full">
+                <label for="q-company">{q.company}</label>
+                <input id="q-company" name="company" maxlength="120" autocomplete="organization" />
+              </div>
+              <div class="q-field q-full">
+                <label for="q-message">{q.message}</label>
+                <input id="q-message" name="message" maxlength="300" placeholder={q.messageHint} />
+              </div>
+            </div>
+            {/* Hidden from people; bots fill it in. */}
+            <div class="q-hp" aria-hidden="true">
+              <label>
+                Website <input name="website" tabindex="-1" autocomplete="off" />
+              </label>
+            </div>
+          </div>
+          <div class="q-foot">
+            <p class="q-status" role="status" aria-live="polite" />
+            <button type="submit" class="q-send">
+              <Send aria-hidden="true" />
+              <span class="q-send-label">{q.send}</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="q-sent" hidden>
+          <p class="q-sent-text" tabindex="-1">{q.sent}</p>
+          <button type="button" class="q-close-sent">{q.close}</button>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
+<script>
+  import { parseBoxes, quoteMessage, totals, type QuoteLine } from '../quote';
+  import { formatPrice } from '../live';
+
+  const dialog = document.getElementById('quote-dialog') as HTMLDialogElement | null;
+  const list = document.getElementById('catalog');
+  const bar = document.getElementById('quote-bar');
+  if (dialog && list && bar) setup(dialog, list, bar);
+
+  function setup(dialog: HTMLDialogElement, list: HTMLElement, bar: HTMLElement) {
+    type Labels = Record<string, string>;
+    const L = JSON.parse(dialog.dataset.labels ?? '{}') as Labels;
+    const errors = JSON.parse(dialog.dataset.errors ?? '{}') as Labels;
+    const fill = (s: string, n: string) => s.replace('{n}', n);
+    const STORE = 'nezka-quote';
+
+    /** Cases per product, by Ref. key. Kept for this browser tab, so a reload doesn't lose it. */
+    const boxes = new Map<string, number>();
+    try {
+      for (const [k, v] of Object.entries(JSON.parse(sessionStorage.getItem(STORE) ?? '{}') as Record<string, number>)) {
+        if (v > 0) boxes.set(k, v);
+      }
+    } catch {
+      /* nothing saved */
+    }
+    const save = () => {
+      try {
+        sessionStorage.setItem(STORE, JSON.stringify(Object.fromEntries(boxes)));
+      } catch {
+        /* private mode: the quote just isn't kept */
+      }
+    };
+
+    const cards = () => [...list.querySelectorAll<HTMLElement>('.product')];
+    const cardOf = (ref: string) => list.querySelector<HTMLElement>(`.product[data-ref="${CSS.escape(ref)}"]`);
+    const shownName = (card: HTMLElement) => card.querySelector('h3')?.textContent?.trim() ?? '';
+    const priceOf = (card: HTMLElement) => {
+      const p = Number(card.dataset.price);
+      return card.dataset.price && Number.isFinite(p) && p > 0 ? p : undefined;
+    };
+    const pricesOn = () => cards().some((c) => priceOf(c) !== undefined);
+
+    function lines(): (QuoteLine & { key: string; card: HTMLElement })[] {
+      const out: (QuoteLine & { key: string; card: HTMLElement })[] = [];
+      for (const card of cards()) {
+        const key = card.dataset.ref ?? '';
+        const n = boxes.get(key);
+        if (!n) continue;
+        out.push({ key, card, ref: card.dataset.refLabel ?? key, name: card.dataset.name ?? shownName(card), boxes: n, price: priceOf(card) });
+      }
+      return out;
+    }
+
+    // ---- Counter on each card ----
+    function stepper(name: string, n: number, cls: string): string {
+      const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      return `<div class="q-step ${cls}">
+        <button type="button" class="q-less" data-q="less" aria-label="${esc(fill(L.less, name))}">−</button>
+        <input class="q-input" data-q="input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${n}" aria-label="${esc(fill(L.boxesOf, name))}">
+        <button type="button" class="q-more" data-q="more" aria-label="${esc(fill(L.more, name))}">+</button>
+        <span class="q-unit" aria-hidden="true">${esc(L.boxes)}</span>
+      </div>`;
+    }
+
+    function renderCard(card: HTMLElement, focus?: 'add' | 'input') {
+      const box = card.querySelector('.mt-auto');
+      if (!box) return;
+      let ctl = box.querySelector<HTMLElement>('.q-ctl');
+      if (!ctl) {
+        ctl = document.createElement('div');
+        ctl.className = 'q-ctl';
+        box.append(ctl);
+      }
+      const n = boxes.get(card.dataset.ref ?? '') ?? 0;
+      const name = shownName(card);
+      card.classList.toggle('in-quote', n > 0);
+      const input = ctl.querySelector<HTMLInputElement>('.q-input');
+      if (n > 0 && input) {
+        if (document.activeElement !== input) input.value = String(n);
+      } else if (n > 0) {
+        ctl.innerHTML = stepper(name, n, '');
+      } else if (!ctl.querySelector('.q-add')) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'q-add';
+        b.dataset.q = 'add';
+        b.setAttribute('aria-label', fill(L.addTo, name));
+        b.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>${L.add}</span>`;
+        ctl.replaceChildren(b);
+      }
+      if (focus === 'input') ctl.querySelector<HTMLInputElement>('.q-input')?.select();
+      if (focus === 'add') ctl.querySelector<HTMLElement>('.q-add')?.focus();
+    }
+
+    // ---- Bar and panel ----
+    const $ = <T extends HTMLElement>(sel: string) => dialog.querySelector<T>(sel)!;
+    const lineList = $<HTMLUListElement>('.q-lines');
+
+    function renderSummary() {
+      const ls = lines();
+      const tt = totals(ls);
+      const prices = pricesOn();
+      const text = summaryText(tt.products, tt.boxes);
+      bar.hidden = ls.length === 0;
+      document.body.classList.toggle('has-quote', ls.length > 0);
+      bar.querySelector('.q-bar-title')!.textContent = prices ? L.title : L.barNoPrices;
+      bar.querySelector('.q-bar-summary')!.textContent = text;
+      const total = bar.querySelector<HTMLElement>('.q-bar-total')!;
+      total.hidden = !prices || tt.total === 0;
+      total.textContent = `≈ ${formatPrice(tt.total)}`;
+      bar.querySelector('.q-open-long')!.textContent = prices ? L.open : L.openNoPrices;
+
+      $('#quote-title').textContent = prices ? L.title : L.titleNoPrices;
+      $('.q-tot-products').textContent = String(tt.products);
+      $('.q-tot-boxes').textContent = String(tt.boxes);
+      $('.q-tot-money').textContent = formatPrice(tt.total);
+      $('.q-tot-big').hidden = !prices;
+      $('.q-note-text').textContent = prices ? L.note : L.noteNoPrices;
+      $('.q-send-label').textContent = prices ? L.send : L.sendNoPrices;
+      $('.q-empty').hidden = ls.length > 0;
+      for (const ln of ls) {
+        const sub = lineList.querySelector<HTMLElement>(`li[data-ref="${CSS.escape(ln.key)}"] .q-sub`);
+        if (sub) sub.textContent = ln.price === undefined ? '' : formatPrice(ln.price * ln.boxes);
+      }
+    }
+
+    /** "3 productos · 35 cajas", from the labels' sample (1111 products, 2222 boxes) and the one/one sample. */
+    function summaryText(p: number, b: number): string {
+      const [ps, bs] = L.summary.split(' · ');
+      const [p1, b1] = L.summaryOne.split(' · ');
+      return `${p === 1 ? p1 : ps.replace('1111', String(p))} · ${b === 1 ? b1 : bs.replace('2222', String(b))}`;
+    }
+
+    function renderLines() {
+      const prices = pricesOn();
+      lineList.replaceChildren(
+        ...lines().map((ln) => {
+          const li = document.createElement('li');
+          li.className = 'q-line';
+          li.dataset.ref = ln.key;
+          const img = ln.card.querySelector('img');
+          const src = img?.currentSrc || img?.src || '';
+          const meta = ln.card.querySelector('h3 + p')?.textContent?.trim() ?? '';
+          const name = shownName(ln.card);
+          const price = ln.price === undefined ? (prices ? L.noPrice : '') : L.perBox.replace('{p}', formatPrice(ln.price));
+          li.innerHTML = `${src ? `<img src="${src}" alt="" width="56" height="56">` : '<span class="q-noimg"></span>'}
+            <div class="q-line-main"><p class="q-line-name"></p><p class="q-line-meta"></p>${stepper(name, ln.boxes, 'q-step-sm')}</div>
+            <p class="q-sub"></p>`;
+          li.querySelector('.q-line-name')!.textContent = name;
+          li.querySelector('.q-line-meta')!.textContent = [`Ref. ${ln.ref}`, meta, price].filter(Boolean).join(' · ');
+          return li;
+        }),
+      );
+      renderSummary();
+    }
+
+    function set(key: string, n: number, from: 'card' | 'panel', typing = false) {
+      const had = boxes.get(key) ?? 0;
+      if (n > 0) boxes.set(key, n);
+      else boxes.delete(key);
+      save();
+      const card = cardOf(key);
+      if (card) renderCard(card, from === 'card' && !typing ? (n === 0 ? 'add' : had === 0 ? 'input' : undefined) : undefined);
+      if (from === 'panel' && n === 0) {
+        // The line goes away: keep the focus in the panel, on the next line or the title.
+        const li = lineList.querySelector<HTMLElement>(`li[data-ref="${CSS.escape(key)}"]`);
+        const next = (li?.nextElementSibling ?? li?.previousElementSibling) as HTMLElement | null;
+        li?.remove();
+        (next?.querySelector<HTMLElement>('.q-input') ?? $('#quote-title')).focus();
+      } else if (from === 'panel' && !typing) {
+        const input = lineList.querySelector<HTMLInputElement>(`li[data-ref="${CSS.escape(key)}"] .q-input`);
+        if (input) input.value = String(n);
+      } else if (from === 'card' && dialog.open) {
+        renderLines();
+      }
+      renderSummary();
+    }
+
+    function onStep(event: Event, from: 'card' | 'panel') {
+      const el = (event.target as HTMLElement).closest<HTMLElement>('[data-q]');
+      if (!el) return;
+      const key = el.closest<HTMLElement>(from === 'card' ? '.product' : '.q-line')?.dataset.ref ?? '';
+      const n = boxes.get(key) ?? 0;
+      if (event.type === 'click') {
+        if (el.dataset.q === 'add') set(key, 1, from);
+        else if (el.dataset.q === 'more') set(key, Math.min(n + 1, 9999), from);
+        else if (el.dataset.q === 'less') set(key, n - 1, from);
+      } else if (el.dataset.q === 'input') {
+        const input = el as HTMLInputElement;
+        const typed = parseBoxes(input.value);
+        // While typing, an empty box doesn't remove the product; leaving it at 0 does.
+        if (event.type === 'input') {
+          if (typed > 0) set(key, typed, from, true);
+        } else set(key, typed, from);
+      }
+    }
+
+    list.addEventListener('click', (e) => onStep(e, 'card'));
+    list.addEventListener('input', (e) => onStep(e, 'card'));
+    list.addEventListener('change', (e) => onStep(e, 'card'));
+    lineList.addEventListener('click', (e) => onStep(e, 'panel'));
+    lineList.addEventListener('input', (e) => onStep(e, 'panel'));
+    lineList.addEventListener('change', (e) => onStep(e, 'panel'));
+    for (const target of [list, lineList]) {
+      target.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.target as HTMLElement).matches('.q-input')) {
+          e.preventDefault();
+          (e.target as HTMLInputElement).blur();
+        }
+      });
+    }
+
+    // The live update can add or remove products, or change prices.
+    const sync = () => {
+      const keys = new Set(cards().map((c) => c.dataset.ref ?? ''));
+      for (const k of [...boxes.keys()]) if (!keys.has(k)) boxes.delete(k);
+      save();
+      for (const card of cards()) renderCard(card);
+      if (dialog.open) renderLines();
+      renderSummary();
+    };
+    document.addEventListener('catalog:changed', sync);
+    sync();
+
+    // ---- Open / close ----
+    const form = $<HTMLFormElement>('.q-form');
+    const sent = $('.q-sent');
+    bar.querySelector('.q-open')!.addEventListener('click', () => {
+      form.hidden = false;
+      sent.hidden = true;
+      renderLines();
+      dialog.showModal();
+      $('#quote-title').focus();
+    });
+    const close = () => dialog.close();
+    $('.q-close').addEventListener('click', close);
+    $('.q-close-sent').addEventListener('click', close);
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) close(); // backdrop
+    });
+    dialog.addEventListener('close', () => {
+      bar.querySelector<HTMLElement>('.q-open')?.focus();
+      if (!bar.hidden) return;
+      // Sent or emptied: go back to the list.
+      list.querySelector<HTMLElement>('.product:not([hidden]) .q-add')?.focus();
+    });
+
+    // ---- Send ----
+    const status = $('.q-status');
+    const hint = $('#q-contact-hint');
+    const button = $<HTMLButtonElement>('.q-send');
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | null;
+    const value = (name: string) => field(name)?.value.trim() ?? '';
+    const startedAt = Date.now();
+    let submissionId = crypto.randomUUID();
+    let busy = false;
+
+    function clearErrors() {
+      status.textContent = '';
+      hint.classList.remove('is-error');
+      for (const input of form.querySelectorAll<HTMLInputElement>('input')) input.removeAttribute('aria-invalid');
+      for (const slot of form.querySelectorAll<HTMLElement>('.q-err')) slot.textContent = '';
+    }
+
+    function showError(name: string) {
+      if (name === 'contact') {
+        hint.classList.add('is-error');
+        field('phone')?.setAttribute('aria-invalid', 'true');
+        field('email')?.setAttribute('aria-invalid', 'true');
+        field('phone')?.focus();
+        return;
+      }
+      const input = field(name);
+      const slot = form.querySelector<HTMLElement>(`.q-err[data-for="${name}"]`);
+      const text = errors[name] ?? errors.generic;
+      if (input && slot) {
+        slot.id ||= `${input.id}-err`;
+        slot.textContent = text;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-errormessage', slot.id);
+        input.focus();
+      } else {
+        status.textContent = text;
+      }
+    }
+
+    function validate(): string | null {
+      if (value('name').length < 2) return 'name';
+      const email = value('email');
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'email';
+      const phone = value('phone');
+      if (phone && phone.replace(/\D/g, '').length < 6) return 'phone';
+      if (!email && !phone) return 'contact';
+      return null;
+    }
+
+    async function post(interest: string): Promise<{ ok: boolean; error: string }> {
+      const params = new URLSearchParams(location.search);
+      const res = await fetch(dialog.dataset.endpoint!, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: value('name'),
+          company: value('company'),
+          phone: value('phone'),
+          email: value('email'),
+          interest,
+          message: quoteMessage(lines(), pricesOn(), value('message')),
+          website: value('website'),
+          startedAt,
+          submissionId,
+          page: location.origin + location.pathname,
+          utmSource: params.get('utm_source') ?? '',
+          utmMedium: params.get('utm_medium') ?? '',
+          utmCampaign: params.get('utm_campaign') ?? '',
+        }),
+      });
+      const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      return { ok: res.ok && out.ok === true, error: out.error ?? '' };
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      clearErrors();
+      if (lines().length === 0) {
+        status.textContent = $('.q-empty').textContent ?? '';
+        return;
+      }
+      const problem = validate();
+      if (problem) {
+        showError(problem);
+        return;
+      }
+      busy = true;
+      button.disabled = true;
+      const label = $('.q-send-label');
+      const sendText = label.textContent;
+      label.textContent = L.sending;
+      try {
+        let out = await post('Cotización Nezka');
+        // If the CRM only takes its own list of interests, fall back to the contact form's one.
+        if (!out.ok && out.error === 'interest') out = await post('Víveres Nezka');
+        if (out.ok) {
+          boxes.clear();
+          save();
+          for (const card of cards()) renderCard(card);
+          renderSummary();
+          form.reset();
+          submissionId = crypto.randomUUID();
+          form.hidden = true;
+          sent.hidden = false;
+          $('.q-sent-text').focus();
+          return;
+        }
+        if (out.error in errors && out.error !== 'generic') showError(out.error);
+        else status.textContent = errors.generic;
+      } catch {
+        status.textContent = errors.generic;
+      } finally {
+        busy = false;
+        button.disabled = false;
+        label.textContent = sendText;
+      }
+    });
+  }
+</script>
+
+<style is:global>
+  /* ---- Card counter ---- */
+  .q-ctl {
+    margin-top: 0.75rem;
+  }
+  .q-add {
+    display: flex;
+    width: 100%;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border: 2px solid var(--color-brand-600);
+    border-radius: 0.75rem;
+    background: white;
+    color: var(--color-brand-600);
+    font-weight: 700;
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+  .q-add svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .q-add:hover {
+    background: var(--color-brand-600);
+    color: white;
+  }
+  .q-step {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .q-step button,
+  .q-step input {
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    font-weight: 800;
+  }
+  .q-step button {
+    flex: none;
+    width: 2.75rem;
+    border: 2px solid var(--color-brand-600);
+    background: white;
+    color: var(--color-brand-600);
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  .q-step button:hover {
+    background: var(--color-brand-50);
+  }
+  .q-step .q-more {
+    background: var(--color-brand-600);
+    color: white;
+  }
+  .q-step .q-more:hover {
+    background: var(--color-brand-700);
+  }
+  .q-step input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: 2px solid #9a6b0e;
+    background: white;
+    text-align: center;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+  .q-step input:focus-visible {
+    border-color: var(--color-brand-600);
+  }
+  .q-unit {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+  .q-ctl .q-unit {
+    display: none;
+  }
+  .product.in-quote {
+    border-color: var(--color-brand-600);
+    box-shadow: 0 0 0 2px var(--color-brand-600);
+  }
+  @media (min-width: 40rem) {
+    .q-add,
+    .q-step button,
+    .q-step input {
+      height: 2.25rem;
+    }
+    .q-step button {
+      width: 2.25rem;
+    }
+    .q-ctl .q-step input {
+      flex: none;
+      width: 3.75rem;
+    }
+    .q-ctl .q-unit {
+      display: inline;
+    }
+  }
+
+  /* ---- Bar ---- */
+  body.has-quote {
+    padding-bottom: 5rem;
+  }
+  .q-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    background: var(--color-night);
+    color: white;
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.25);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .q-bar[hidden] {
+    display: none;
+  }
+  .q-bar-in {
+    display: flex;
+    max-width: 80rem;
+    margin: 0 auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.625rem 1rem;
+  }
+  .q-bar-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .q-bar-title {
+    display: block;
+    font-size: 1.0625rem;
+  }
+  .q-bar-summary {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--color-brand-100);
+  }
+  .q-bar-total {
+    font-size: 1.125rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .q-open {
+    display: flex;
+    height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1.125rem;
+    border-radius: 0.75rem;
+    background: var(--color-mango);
+    color: var(--color-night);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .q-open:hover {
+    background: var(--color-gold-300);
+  }
+  .q-open svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .q-open-long {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .q-bar-in {
+      padding: 0.75rem 1.5rem;
+    }
+    .q-bar-total {
+      font-size: 1.375rem;
+    }
+    .q-open-long {
+      display: inline;
+    }
+    .q-open-short {
+      display: none;
+    }
+  }
+
+  /* ---- Panel ---- */
+  html:has(.q-panel[open]) {
+    overflow: hidden;
+  }
+  .q-panel {
+    width: min(30rem, 100%);
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: -12px 0 30px rgb(0 0 0 / 0.3);
+  }
+  .q-panel[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .q-panel::backdrop {
+    background: rgb(14 31 82 / 0.55);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .q-panel[open] {
+      animation: q-in 300ms var(--ease-out-expo);
+    }
+  }
+  @keyframes q-in {
+    from {
+      translate: 100% 0;
+    }
+  }
+  .q-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--color-line);
+    background: white;
+  }
+  .q-head h2 {
+    font-size: 1.375rem;
+    font-weight: 800;
+    color: var(--color-brand-600);
+    outline: none;
+  }
+  .q-close {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 0.75rem;
+  }
+  .q-close:hover {
+    background: var(--color-gold-100);
+  }
+  .q-form {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+  .q-form[hidden] {
+    display: none;
+  }
+  .q-body {
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 1rem 1.25rem;
+  }
+  .q-sec {
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+  .q-sec-data {
+    margin-top: 1.25rem;
+  }
+  .q-line {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    padding: 0.625rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.875rem;
+    background: white;
+  }
+  .q-line img,
+  .q-noimg {
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+  }
+  .q-line-main {
+    min-width: 0;
+  }
+  @media (max-width: 39.99rem) {
+    .q-line {
+      grid-template-columns: 3rem 1fr auto;
+      gap: 0.5rem;
+    }
+    .q-line img,
+    .q-noimg {
+      width: 3rem;
+      height: 3rem;
+    }
+    .q-line .q-unit {
+      display: none;
+    }
+  }
+  .q-line-name {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .q-line-meta {
+    font-size: 0.8125rem;
+    color: var(--color-ink-muted);
+  }
+  .q-line .q-step {
+    margin-top: 0.375rem;
+  }
+  .q-line .q-step input {
+    flex: none;
+    width: 3.75rem;
+  }
+  .q-sub {
+    align-self: start;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .q-empty {
+    padding: 1rem;
+    border: 2px dashed var(--color-gold-300);
+    border-radius: 0.875rem;
+    background: white;
+    text-align: center;
+    font-weight: 600;
+  }
+  .q-tot {
+    margin: 0.75rem 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.875rem;
+    background: white;
+  }
+  .q-tot div {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.125rem 0;
+  }
+  .q-tot dd {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .q-tot .q-tot-big {
+    margin-top: 0.375rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-line);
+    font-size: 1.1875rem;
+    font-weight: 800;
+    color: var(--color-brand-600);
+  }
+  .q-tot .q-tot-big[hidden] {
+    display: none;
+  }
+  .q-tot .q-tot-big dd {
+    font-weight: 800;
+  }
+  .q-note {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--color-gold-400);
+    border-radius: 0.75rem;
+    background: var(--color-gold-100);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .q-note svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.0625rem;
+    color: #8a5d0a;
+  }
+  .q-fields {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .q-field {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+  }
+  .q-field label {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .q-field input {
+    width: 100%;
+    height: 2.75rem;
+    padding: 0 0.625rem;
+    border: 2px solid #9a6b0e;
+    border-radius: 0.625rem;
+    background: white;
+    color: var(--color-ink);
+  }
+  .q-field input::placeholder {
+    color: #6b7080;
+  }
+  .q-field input:focus-visible {
+    border-color: var(--color-brand-600);
+  }
+  .q-field [aria-invalid='true'] {
+    border-color: var(--color-accent-600);
+  }
+  .q-hint {
+    margin-top: -0.375rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-muted);
+  }
+  .q-hint.is-error,
+  .q-err,
+  .q-status {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-accent-600);
+  }
+  .q-err:empty,
+  .q-status:empty {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .q-fields {
+      grid-template-columns: 1fr 1fr;
+    }
+    .q-full {
+      grid-column: 1 / -1;
+    }
+    .q-field input {
+      height: 2.25rem;
+    }
+  }
+  .q-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .q-foot {
+    padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-line);
+    background: white;
+  }
+  .q-status {
+    margin-bottom: 0.5rem;
+  }
+  .q-send,
+  .q-close-sent {
+    display: flex;
+    width: 100%;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    background: var(--color-brand-600);
+    color: white;
+    font-weight: 800;
+  }
+  .q-send:hover,
+  .q-close-sent:hover {
+    background: var(--color-brand-700);
+  }
+  .q-send:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .q-send svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .q-sent {
+    padding: 1.25rem;
+  }
+  .q-sent-text {
+    margin-bottom: 1rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background: var(--color-fresh-50);
+    color: var(--color-fresh-700);
+    font-size: 1.125rem;
+    font-weight: 700;
+    outline: none;
+  }
+</style>

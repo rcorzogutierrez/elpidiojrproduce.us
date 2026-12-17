@@ -30,6 +30,8 @@ function newCard(template: HTMLTemplateElement, item: LiveItem, labels: Labels):
     if (el) el.textContent = text;
   };
   card.dataset.ref = refKey(item.ref);
+  card.dataset.refLabel = item.ref;
+  card.dataset.name = [item.description, item.size].filter(Boolean).join(' ');
   card.dataset.search = searchText(item.description, item.size, item.ref);
   set('.name', item.description);
   card.querySelector('.name')?.setAttribute('title', item.description);
@@ -97,6 +99,8 @@ export async function refresh(): Promise<void> {
       continue;
     }
     swapPhoto(card, item.photoUrl);
+    if (item.price === undefined) delete card.dataset.price;
+    else card.dataset.price = String(item.price);
     const price = card.querySelector<HTMLElement>('.price');
     if (!price) continue;
     price.hidden = item.price === undefined;
