@@ -15,6 +15,8 @@ interface Props {
 const { product, lang, index = 0 } = Astro.props;
 const m = t(lang);
 const name = product.brand ? `${product.brand} ${product.name[lang]}` : product.name[lang];
+// The quote (quote.ts) sends the Spanish name to the CRM, whatever the page language.
+const quoteName = [product.brand, product.name.es, product.size].filter(Boolean).join(' ');
 const searchText = [product.brand, product.name.es, product.name.en, product.size, product.ref]
   .join(' ')
   .toLowerCase()
@@ -34,6 +36,9 @@ const imageClass =
   data-category={product.category}
   data-search={searchText}
   data-ref={refKey(product.ref)}
+  data-ref-label={product.ref}
+  data-name={quoteName}
+  data-price={product.price}
   data-photo={typeof product.image === 'string' ? product.image : undefined}
 >
   <div class="flex aspect-square items-center justify-center overflow-hidden bg-white p-2 sm:p-5">

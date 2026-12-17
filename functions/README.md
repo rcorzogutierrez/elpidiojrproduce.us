@@ -6,6 +6,10 @@ El formulario "Escríbanos" de la página manda los datos a la Firebase Function
 **negocio nuevo** (origen *Web*) con la próxima acción "Llamar" para ahora. Si el contacto ya existe
 (mismo correo o teléfono), se agrega a ese contacto.
 
+El **cotizador de /nezka** (`src/components/QuoteBuilder.astro`) usa esta misma función: manda la
+cotización como mensaje (una línea por producto, con el total) y *Le interesa* = "Cotización Nezka".
+No hace falta volver a publicar la función ni cambiar el CRM.
+
 La clave del CRM no puede ir en el HTML: con ella cualquiera podría crear negocios. Por eso vive en
 la función como secreto de Firebase (Secret Manager).
 
