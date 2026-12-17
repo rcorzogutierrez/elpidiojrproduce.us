@@ -1,6 +1,7 @@
 /**
  * Runs in the browser on the Nezka page: reads what the app published (see live.ts) and, if it
- * changed after this page was built, hides products no longer on sale, updates prices and the
+ * changed after this page was built, hides products no longer on sale, shows photos that were
+ * replaced in the app (the build only optimizes the photos it saw), updates prices and the
  * "updated on" note. If the request fails, the page stays as it was built.
  */
 import { fetchShowcase, formatDate, formatPrice, refKey } from './live';
@@ -11,6 +12,20 @@ interface Labels {
   updatedPrices: string;
   updatedList: string;
   price: string;
+}
+
+/**
+ * A photo replaced in the app gets a new address (products/{id}/{uuid}.webp), so a card built
+ * with the old one shows the new file straight from the app's storage until the next build.
+ */
+function swapPhoto(card: HTMLElement, photoUrl: string): void {
+  const built = card.dataset.photo;
+  if (!built || !photoUrl || built === photoUrl) return;
+  const img = card.querySelector<HTMLImageElement>('img');
+  if (!img) return;
+  img.removeAttribute('srcset');
+  img.src = photoUrl;
+  card.dataset.photo = photoUrl;
 }
 
 export async function refresh(): Promise<void> {
@@ -29,6 +44,7 @@ export async function refresh(): Promise<void> {
       card.remove();
       continue;
     }
+    swapPhoto(card, item.photoUrl);
     const price = card.querySelector<HTMLElement>('.price');
     if (!price) continue;
     price.hidden = item.price === undefined;
