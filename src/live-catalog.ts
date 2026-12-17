@@ -1,7 +1,8 @@
 /**
  * Runs in the browser on the Nezka page: reads what the app published (see live.ts) and, if it
  * changed after this page was built, hides products no longer on sale, adds the new ones (in the
- * app's order, under "Other" until the site gets their category), updates prices and the
+ * app's order, under "Other" until the site gets their category), shows photos that were
+ * replaced in the app (the build only optimizes the photos it saw), updates prices and the
  * "updated on" note. The next site build then draws them with optimized photos, for Google too.
  * If the request fails, the page stays as it was built.
  */
@@ -45,6 +46,20 @@ function newCard(template: HTMLTemplateElement, item: LiveItem, labels: Labels):
   return card;
 }
 
+/**
+ * A photo replaced in the app gets a new address (products/{id}/{uuid}.webp), so a card built
+ * with the old one shows the new file straight from the app's storage until the next build.
+ */
+function swapPhoto(card: HTMLElement, photoUrl: string): void {
+  const built = card.dataset.photo;
+  if (!built || !photoUrl || built === photoUrl) return;
+  const img = card.querySelector<HTMLImageElement>('img');
+  if (!img) return;
+  img.removeAttribute('srcset');
+  img.src = photoUrl;
+  card.dataset.photo = photoUrl;
+}
+
 export async function refresh(): Promise<void> {
   const list = document.getElementById('catalog');
   if (!list || list.dataset.kind !== 'nezka' || !list.dataset.labels) return;
@@ -81,6 +96,7 @@ export async function refresh(): Promise<void> {
       card.remove();
       continue;
     }
+    swapPhoto(card, item.photoUrl);
     const price = card.querySelector<HTMLElement>('.price');
     if (!price) continue;
     price.hidden = item.price === undefined;

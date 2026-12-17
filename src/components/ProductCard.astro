@@ -34,6 +34,7 @@ const imageClass =
   data-category={product.category}
   data-search={searchText}
   data-ref={refKey(product.ref)}
+  data-photo={typeof product.image === 'string' ? product.image : undefined}
 >
   <div class="flex aspect-square items-center justify-center overflow-hidden bg-white p-2 sm:p-5">
     {
