@@ -720,18 +720,6 @@
   "image": "../assets/products/60.png"
  },
  {
-  "id": "61",
-  "category": "cookies",
-  "brand": "Nezka",
-  "name": {
-   "es": "Wafer de dulce de leche",
-   "en": "Dulce de Leche Wafer"
-  },
-  "size": "3.52 oz (100 g)",
-  "pack": "30",
-  "image": "../assets/products/61.png"
- },
- {
   "id": "62",
   "category": "cookies",
   "brand": "Nezka",
@@ -1069,6 +1057,18 @@
  },
  {
   "id": "90",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Wafer de dulce de leche",
+   "en": "Dulce de Leche Wafer"
+  },
+  "size": "3.52 oz (100 g)",
+  "pack": "30",
+  "image": "../assets/products/90.png"
+ },
+ {
+  "id": "91",
   "category": "pantry",
   "brand": "Nezka",
   "name": {
@@ -1077,18 +1077,6 @@
   },
   "size": "2.72 kg (96 oz)",
   "pack": "4",
-  "image": "../assets/products/90.png"
- },
- {
-  "id": "91",
-  "category": "dairy",
-  "brand": "Nezka",
-  "name": {
-   "es": "Harina lacteada",
-   "en": "Milk Cereal Flour"
-  },
-  "size": "21.16 oz (600 g)",
-  "pack": "16",
   "image": "../assets/products/91.png"
  },
  {
@@ -1237,18 +1225,30 @@
  },
  {
   "id": "104",
+  "category": "dairy",
+  "brand": "Nezka",
+  "name": {
+   "es": "Harina lacteada",
+   "en": "Milk Cereal Flour"
+  },
+  "size": "21.16 oz (600 g)",
+  "pack": "16",
+  "image": "../assets/products/104.png"
+ },
+ {
+  "id": "108",
   "category": "pantry",
   "brand": "Nezka",
   "name": {
    "es": "Azúcar morena oscura",
    "en": "Dark Brown Sugar"
   },
-  "size": "32 oz (907 g)",
+  "size": "2 lb (907 g)",
   "pack": "12",
-  "image": "../assets/products/104.png"
+  "image": "../assets/products/108.png"
  },
  {
-  "id": "105",
+  "id": "109",
   "category": "candy",
   "brand": "Nezka",
   "name": {
@@ -1257,6 +1257,6 @@
   },
   "size": "12 × 110 g",
   "pack": "",
-  "image": "../assets/products/105.png"
+  "image": "../assets/products/109.png"
  }
 ]
