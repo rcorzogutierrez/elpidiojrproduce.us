@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { Package } from '@lucide/astro';
+import { Boxes, Package } from '@lucide/astro';
 import type { Product } from '../products';
 import { formatPrice, refKey } from '../live';
 import { t, type Lang } from '../i18n';
@@ -55,6 +55,10 @@ const imageClass =
   <h3 class="mt-3 line-clamp-2 min-h-[2lh] text-[0.9375rem] leading-snug font-bold" title={name}>{name}</h3>
   <p class="mt-1 text-sm text-ink-muted">
     {product.size}{product.size && product.pack ? ' · ' : ''}{product.pack ? m.products.pack(product.pack) : ''}
+  </p>
+  <p class="pallet mt-0.5 flex items-center gap-1.5 text-sm text-ink-muted" hidden={!product.pallet}>
+    <Boxes aria-hidden="true" class="size-4 shrink-0" />
+    <span>{product.pallet && m.products.pallet(product.pallet)}</span>
   </p>
   {/* Price, category and Ref. sit at the bottom, so they line up across a row. */}
   <div class="mt-auto">

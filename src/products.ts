@@ -12,6 +12,8 @@ export interface Product {
   name: Entry["name"];
   size: string;
   pack: string;
+  /** Boxes per pallet, from the app (empty when not known). */
+  pallet: string;
   /** The app's photo when it has one (so new photos show up), otherwise the site's own. */
   image?: ImageMetadata | string;
   /** Price per box, only when the app publishes prices. */
@@ -22,7 +24,7 @@ export interface Product {
 const own: (Product & { image: ImageMetadata })[] = (
   await getCollection("nezka")
 )
-  .map((e) => ({ ...e.data, ref: e.id }))
+  .map((e) => ({ ...e.data, ref: e.id, pallet: "" }))
   .sort((a, b) => Number(a.ref) - Number(b.ref));
 
 /**
@@ -54,7 +56,7 @@ function merge(list: Product[], live: Showcase | null): Product[] {
   return live.items.map((item) => {
     const mine = byRef.get(refKey(item.ref));
     if (mine && !isOtherProduct(mine, item))
-      return { ...mine, image: item.photoUrl || mine.image, price: item.price };
+      return { ...mine, image: item.photoUrl || mine.image, price: item.price, pallet: item.pallet };
     // A product the site doesn't know yet (or knows under another Ref.): the app's description.
     return {
       ref: item.ref,
@@ -63,6 +65,7 @@ function merge(list: Product[], live: Showcase | null): Product[] {
       name: { es: item.description, en: item.description },
       size: item.size,
       pack: item.pack,
+      pallet: item.pallet,
       image: item.photoUrl || undefined,
       price: item.price,
     };

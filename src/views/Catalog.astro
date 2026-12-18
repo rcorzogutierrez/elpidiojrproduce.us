@@ -1,5 +1,5 @@
 ---
-import { MessageCircle, Package, Search } from '@lucide/astro';
+import { Boxes, MessageCircle, Package, Search } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import Wave from '../components/Wave.astro';
@@ -103,6 +103,8 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
             updatedList: m.products.updated('{d}', false),
             price: m.products.price('{p}'),
             pack: m.products.pack('{p}'),
+            palletCount: m.products.pallet('1111').replace('1111', '{p}'),
+            palletText: m.products.pallet('{p}'),
             ref: m.products.ref,
             other: m.categories.other,
           })
@@ -136,6 +138,10 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
             </div>
             <h3 class="name mt-3 line-clamp-2 min-h-[2lh] text-[0.9375rem] leading-snug font-bold"></h3>
             <p class="meta mt-1 text-sm text-ink-muted"></p>
+            <p class="pallet mt-0.5 flex items-center gap-1.5 text-sm text-ink-muted" hidden>
+              <Boxes aria-hidden="true" class="size-4 shrink-0" />
+              <span></span>
+            </p>
             <div class="mt-auto">
               <p class="price pt-1.5 text-base font-bold text-brand-600 tabular-nums" hidden></p>
               <div class="flex items-center justify-between gap-2 pt-3 text-xs">

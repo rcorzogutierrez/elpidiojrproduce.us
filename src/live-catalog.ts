@@ -2,7 +2,8 @@
  * Runs in the browser on the Nezka page: reads what the app published (see live.ts) and, if it
  * changed after this page was built, hides products no longer on sale, adds the new ones (in the
  * app's order, under "Other" until the site gets their category), shows photos that were
- * replaced in the app (the build only optimizes the photos it saw), updates prices and the
+ * replaced in the app (the build only optimizes the photos it saw), updates prices, boxes per
+ * pallet and the
  * "updated on" note. The next site build then draws them with optimized photos, for Google too.
  * If the request fails, the page stays as it was built.
  */
@@ -15,12 +16,27 @@ interface Labels {
   updatedList: string;
   price: string;
   pack: string;
+  /** "Pallet: {p} cajas", for a number of boxes. */
+  palletCount: string;
+  /** "Pallet: {p}", for anything else Rafa typed. */
+  palletText: string;
   ref: string;
   other: string;
 }
 
 const searchText = (...parts: string[]) =>
   parts.join(' ').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
+/** Shows the boxes per pallet the app published on a card, or hides the line when there are none. */
+function setPallet(card: HTMLElement, pallet: string, labels: Labels): void {
+  const line = card.querySelector<HTMLElement>('.pallet');
+  const text = line?.querySelector('span');
+  if (!line || !text) return;
+  line.hidden = !pallet;
+  text.textContent = pallet
+    ? (/^\d+$/.test(pallet) ? labels.palletCount : labels.palletText).replace('{p}', pallet)
+    : '';
+}
 
 /** A card for a product the page doesn't have yet, from the template in Catalog.astro. */
 function newCard(template: HTMLTemplateElement, item: LiveItem, labels: Labels): HTMLElement {
@@ -36,6 +52,7 @@ function newCard(template: HTMLTemplateElement, item: LiveItem, labels: Labels):
   set('.name', item.description);
   card.querySelector('.name')?.setAttribute('title', item.description);
   set('.meta', [item.size, item.pack && labels.pack.replace('{p}', item.pack)].filter(Boolean).join(' · '));
+  setPallet(card, item.pallet, labels);
   set('.category', labels.other);
   set('.ref', `${labels.ref} ${item.ref}`);
   const photo = card.querySelector<HTMLImageElement>('.photo');
@@ -99,6 +116,7 @@ export async function refresh(): Promise<void> {
       continue;
     }
     swapPhoto(card, item.photoUrl);
+    setPallet(card, item.pallet, labels);
     if (item.price === undefined) delete card.dataset.price;
     else card.dataset.price = String(item.price);
     const price = card.querySelector<HTMLElement>('.price');
