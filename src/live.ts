@@ -13,6 +13,8 @@ export interface LiveItem {
   description: string;
   size: string;
   pack: string;
+  /** Boxes per pallet, as typed in the app (empty when not known). */
+  pallet: string;
   photoUrl: string;
   /** Price per box, only when prices are shown. */
   price?: number;
@@ -54,6 +56,7 @@ export function parseShowcase(doc: unknown): Showcase | null {
       description: text(f.description),
       size: text(f.size),
       pack: text(f.pack),
+      pallet: text(f.pallet).trim(),
       photoUrl: text(f.photoUrl),
     };
     const price = num(f.price);

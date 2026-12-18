@@ -292,13 +292,15 @@ const labels = {
           const img = ln.card.querySelector('img');
           const src = img?.currentSrc || img?.src || '';
           const meta = ln.card.querySelector('h3 + p')?.textContent?.trim() ?? '';
+          const pallet = ln.card.querySelector<HTMLElement>('.pallet');
+          const palletText = pallet && !pallet.hidden ? (pallet.textContent?.trim() ?? '') : '';
           const name = shownName(ln.card);
           const price = ln.price === undefined ? (prices ? L.noPrice : '') : L.perBox.replace('{p}', formatPrice(ln.price));
           li.innerHTML = `${src ? `<img src="${src}" alt="" width="56" height="56">` : '<span class="q-noimg"></span>'}
             <div class="q-line-main"><p class="q-line-name"></p><p class="q-line-meta"></p>${stepper(name, ln.boxes, 'q-step-sm')}</div>
             <p class="q-sub"></p>`;
           li.querySelector('.q-line-name')!.textContent = name;
-          li.querySelector('.q-line-meta')!.textContent = [`Ref. ${ln.ref}`, meta, price].filter(Boolean).join(' · ');
+          li.querySelector('.q-line-meta')!.textContent = [`Ref. ${ln.ref}`, meta, palletText, price].filter(Boolean).join(' · ');
           return li;
         }),
       );

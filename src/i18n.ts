@@ -153,6 +153,8 @@ const es = {
     lead: 'Pregunte por la lista de precios.',
     searchPlaceholder: 'Ej. galletas, coco, arroz',
     pack: (p: string) => `Caja: ${p}`,
+    /** Boxes per pallet: a number reads "Pallet: 80 cajas"; anything else as Rafa typed it. */
+    pallet: (p: string) => (/^\d+$/.test(p) ? `Pallet: ${p} cajas` : `Pallet: ${p}`),
     ref: 'Ref.',
     /** Lead when the app publishes prices. */
     leadPrices: 'Precios al por mayor, por caja.',
@@ -327,6 +329,7 @@ const en: typeof es = {
     lead: 'Ask for the price list.',
     searchPlaceholder: 'E.g. cookies, coconut, rice',
     pack: (p: string) => `Case: ${p}`,
+    pallet: (p: string) => (/^\d+$/.test(p) ? `Pallet: ${p} cases` : `Pallet: ${p}`),
     ref: 'Ref.',
     leadPrices: 'Wholesale prices, per case.',
     updated: (date: string, prices: boolean) =>
