@@ -1,0 +1,139 @@
+---
+import { ArrowUp } from '@lucide/astro';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** id of the heading the button scrolls back to (it gets focus, so it needs tabindex="-1"). */
+  target: string;
+  /** id of the element that, once scrolled above the screen, makes the button appear. */
+  after: string;
+}
+
+const { lang, target, after } = Astro.props;
+const c = t(lang).catalog;
+---
+
+<a
+  id="to-top"
+  href={`#${target}`}
+  class="to-top"
+  aria-label={c.toTopLabel}
+  data-after={after}
+  data-target={target}>
+  <ArrowUp aria-hidden="true" />
+  <span class="to-top-text">{c.toTop}</span>
+</a>
+
+<style>
+  /* Hidden until the visitor scrolls past the search and filters (see the script). */
+  .to-top {
+    position: fixed;
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    inset-block-end: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    block-size: 3rem;
+    min-inline-size: 3rem;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    background: var(--color-brand-600);
+    color: white;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow:
+      0 0 0 3px white,
+      0 10px 24px -8px rgb(14 31 82 / 0.55);
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 1rem;
+    scale: 0.9;
+  }
+  .to-top.is-shown {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  .to-top:hover {
+    background: var(--color-brand-700);
+  }
+  .to-top:active {
+    scale: 0.96;
+  }
+  .to-top:focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 4px;
+  }
+  .to-top svg {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    flex: none;
+  }
+  /* Phone: a round arrow only. */
+  .to-top-text {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .to-top {
+      padding-inline: 0.875rem 1.125rem;
+    }
+    .to-top-text {
+      display: inline;
+    }
+  }
+  /* The quote bar is open: sit above it instead of covering it. */
+  :global(body.has-quote) .to-top {
+    inset-block-end: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 40rem) {
+    :global(body.has-quote) .to-top {
+      inset-block-end: calc(5.75rem + env(safe-area-inset-bottom));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .to-top {
+      transition:
+        visibility 250ms,
+        opacity 250ms var(--ease-out-expo),
+        translate 400ms var(--ease-out-expo),
+        scale 400ms var(--ease-out-expo),
+        inset-block-end 300ms var(--ease-out-expo),
+        background-color 150ms;
+    }
+  }
+  @media print {
+    .to-top {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const button = document.getElementById('to-top') as HTMLAnchorElement | null;
+  const marker = button && document.getElementById(button.dataset.after ?? '');
+  const heading = button && document.getElementById(button.dataset.target ?? '');
+
+  if (button && marker && heading) {
+    // Shown once the marker has gone above the top of the screen (not while it is still below it).
+    new IntersectionObserver(([entry]) => {
+      button.classList.toggle('is-shown', !entry.isIntersecting && entry.boundingClientRect.top < 0);
+    }).observe(marker);
+
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      const smooth = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+      // Keyboard and screen reader users continue from the top too; no second scroll.
+      heading.focus({ preventScroll: true });
+    });
+
+    // If the button hides while it has focus (Home key, Page Up), keep focus on the page top.
+    button.addEventListener('focusout', (event) => {
+      if (!event.relatedTarget && !button.classList.contains('is-shown')) heading.focus({ preventScroll: true });
+    });
+  }
+</script>
