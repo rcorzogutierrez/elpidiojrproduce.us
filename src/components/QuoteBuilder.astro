@@ -370,6 +370,7 @@ const labels = {
       else {
         boxes.delete(key);
         byPallet.delete(key);
+        beforeSwitch.delete(key);
       }
       save();
       const card = cardOf(key);
@@ -389,19 +390,27 @@ const labels = {
       renderSummary();
     }
 
+    /**
+     * What each product had before its last Cajas ⇄ Pallets switch, so switching back gives the
+     * visitor their own number again (10 cajas → 1 pallet → 10 cajas), unless they changed it since.
+     */
+    const beforeSwitch = new Map<string, { pallets: boolean; n: number; after: number }>();
+
     /** Cajas ⇄ Pallets on a card: the same amount, in the other unit (at least 1 pallet). */
     function setUnit(key: string, pallets: boolean) {
       const card = cardOf(key);
       if (!card || inPallets(key, card) === pallets) return;
       const per = perPallet(card);
       const n = boxes.get(key) ?? 0;
-      if (pallets) {
-        byPallet.add(key);
-        boxes.set(key, Math.min(Math.max(1, Math.round(n / per)), Math.max(1, Math.floor(MAX_BOXES / per))));
-      } else {
-        byPallet.delete(key);
-        boxes.set(key, Math.min(n * per, MAX_BOXES));
-      }
+      const back = beforeSwitch.get(key);
+      let next: number;
+      if (back && back.pallets === pallets && back.after === n) next = back.n;
+      else if (pallets) next = Math.min(Math.max(1, Math.round(n / per)), Math.max(1, Math.floor(MAX_BOXES / per)));
+      else next = Math.min(n * per, MAX_BOXES);
+      beforeSwitch.set(key, { pallets: !pallets, n, after: next });
+      if (pallets) byPallet.add(key);
+      else byPallet.delete(key);
+      boxes.set(key, next);
       save();
       renderCard(card, 'unit');
       if (dialog.open) renderLines();
