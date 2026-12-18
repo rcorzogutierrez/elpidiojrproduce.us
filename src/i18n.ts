@@ -143,6 +143,10 @@ const es = {
     /** Floating button that takes the visitor back to the start of the list. */
     toTop: 'Arriba',
     toTopLabel: 'Volver arriba',
+    /** Opens a product photo big (only photos sharp enough to enlarge). */
+    zoom: (name: string) => `Ver foto grande: ${name}`,
+    zoomClose: 'Cerrar foto',
+    zoomPinch: 'Pellizque la foto para acercar',
   },
   produce: {
     title: 'Produce fresco al por mayor en Miami | Elpidio Jr. Produce Co.',
@@ -339,6 +343,9 @@ const en: typeof es = {
     ask: "Don't see what you need? Ask us, we can source more products.",
     toTop: 'Top',
     toTopLabel: 'Back to top',
+    zoom: (name: string) => `View larger photo: ${name}`,
+    zoomClose: 'Close photo',
+    zoomPinch: 'Pinch the photo to zoom in',
   },
   produce: {
     title: 'Wholesale Fresh Produce in Miami | Elpidio Jr. Produce Co.',
