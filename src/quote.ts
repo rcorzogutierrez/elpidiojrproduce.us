@@ -10,6 +10,8 @@ export interface QuoteLine {
   /** Spanish name with size, as Rafa reads it in the CRM. */
   name: string;
   boxes: number;
+  /** Whole pallets, when the visitor bought this product by the pallet (boxes = pallets × per pallet). */
+  pallets?: number;
   /** Price per box when the site shows prices. */
   price?: number;
 }
@@ -35,7 +37,8 @@ export function totals(lines: QuoteLine[]): { products: number; boxes: number; t
 }
 
 function lineText(l: QuoteLine): string {
-  const head = `${cajas(l.boxes)} · Ref. ${l.ref} ${l.name}`;
+  const unit = l.pallets ? `${cajas(l.boxes)} (${l.pallets === 1 ? '1 pallet' : `${l.pallets} pallets`})` : cajas(l.boxes);
+  const head = `${unit} · Ref. ${l.ref} ${l.name}`;
   return l.price === undefined ? head : `${head} · ${money(l.price)} = ${money(l.price * l.boxes)}`;
 }
 

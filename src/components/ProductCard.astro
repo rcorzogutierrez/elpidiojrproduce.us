@@ -39,6 +39,7 @@ const imageClass =
   data-ref-label={product.ref}
   data-name={quoteName}
   data-price={product.price}
+  data-pallet={/^[1-9]\d*$/.test(product.pallet ?? '') ? product.pallet : undefined}
   data-photo={typeof product.image === 'string' ? product.image : undefined}
 >
   <div class="flex aspect-square items-center justify-center overflow-hidden bg-white p-2 sm:p-5">

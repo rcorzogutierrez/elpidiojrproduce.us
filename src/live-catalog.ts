@@ -33,6 +33,9 @@ function setPallet(card: HTMLElement, pallet: string, labels: Labels): void {
   const text = line?.querySelector('span');
   if (!line || !text) return;
   line.hidden = !pallet;
+  // The quote offers "Pallets" only when the boxes per pallet are a whole number.
+  if (/^[1-9]\d*$/.test(pallet)) card.dataset.pallet = pallet;
+  else delete card.dataset.pallet;
   text.textContent = pallet
     ? (/^\d+$/.test(pallet) ? labels.palletCount : labels.palletText).replace('{p}', pallet)
     : '';
