@@ -1,5 +1,5 @@
 ---
-import { ClipboardList, Info, Send, X } from '@lucide/astro';
+import { ClipboardList, Info, Send, Trash2, Undo2, X } from '@lucide/astro';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -47,6 +47,10 @@ const labels = {
   sendNoPrices: q.sendNoPrices,
   sending: q.sending,
   summaryOne: q.summary(1, 1),
+  clearAll: q.clearAll,
+  clearAllNoPrices: q.clearAllNoPrices,
+  cleared: q.cleared,
+  clearedNoPrices: q.clearedNoPrices,
 };
 ---
 
@@ -60,12 +64,25 @@ const labels = {
             <span class="q-bar-summary" aria-live="polite" />
           </p>
           <p class="q-bar-total" aria-live="polite" />
+          <button type="button" class="q-clear" data-q="clear-all">
+            <Trash2 aria-hidden="true" />
+            <span>{q.clear}</span>
+          </button>
           <button type="button" class="q-open" aria-haspopup="dialog" aria-controls="quote-dialog">
             <ClipboardList aria-hidden="true" />
             <span class="q-open-long">{q.open}</span>
             <span class="q-open-short">{q.openShort}</span>
           </button>
         </div>
+      </div>
+
+      {/* After emptying the quote: "Cotización vaciada · Deshacer" for a few seconds. */}
+      <div id="quote-toast" class="q-toast on-dark" hidden>
+        <p class="q-toast-text" role="status">{q.cleared}</p>
+        <button type="button" class="q-undo">
+          <Undo2 aria-hidden="true" />
+          <span>{q.undo}</span>
+        </button>
       </div>
 
       <dialog
@@ -84,7 +101,13 @@ const labels = {
 
         <form class="q-form" novalidate>
           <div class="q-body">
-            <h3 class="q-sec">{q.products}</h3>
+            <div class="q-sec-row">
+              <h3 class="q-sec">{q.products}</h3>
+              <button type="button" class="q-clear-all" data-q="clear-all">
+                <Trash2 aria-hidden="true" />
+                <span class="q-clear-all-label">{q.clearAll}</span>
+              </button>
+            </div>
             <ul class="q-lines" />
             <p class="q-empty" hidden>{q.empty}</p>
             <dl class="q-tot">
@@ -324,6 +347,8 @@ const labels = {
       $('.q-note-text').textContent = prices ? L.note : L.noteNoPrices;
       $('.q-send-label').textContent = prices ? L.send : L.sendNoPrices;
       $('.q-empty').hidden = ls.length > 0;
+      $('.q-clear-all').hidden = ls.length === 0;
+      $('.q-clear-all-label').textContent = prices ? L.clearAll : L.clearAllNoPrices;
       for (const ln of ls) {
         const sub = lineList.querySelector<HTMLElement>(`li[data-ref="${CSS.escape(ln.key)}"] .q-sub`);
         if (sub) sub.textContent = ln.price === undefined ? '' : formatPrice(ln.price * ln.boxes);
@@ -365,6 +390,7 @@ const labels = {
     }
 
     function set(key: string, n: number, from: 'card' | 'panel', typing = false) {
+      hideToast();
       const had = boxes.get(key) ?? 0;
       if (n > 0) boxes.set(key, n);
       else {
@@ -407,6 +433,7 @@ const labels = {
       if (back && back.pallets === pallets && back.after === n) next = back.n;
       else if (pallets) next = Math.min(Math.max(1, Math.round(n / per)), Math.max(1, Math.floor(MAX_BOXES / per)));
       else next = Math.min(n * per, MAX_BOXES);
+      hideToast();
       beforeSwitch.set(key, { pallets: !pallets, n, after: next });
       if (pallets) byPallet.add(key);
       else byPallet.delete(key);
@@ -482,11 +509,75 @@ const labels = {
       if (e.target === dialog) close(); // backdrop
     });
     dialog.addEventListener('close', () => {
+      if (toastOn()) return; // emptied from the panel: the focus is on "Deshacer"
       bar.querySelector<HTMLElement>('.q-open')?.focus();
       if (!bar.hidden) return;
       // Sent or emptied: go back to the list.
       list.querySelector<HTMLElement>('.product:not([hidden]) .q-add')?.focus();
     });
+
+    // ---- Empty the quote, with "Deshacer" ----
+    const toast = document.getElementById('quote-toast')!;
+    const toastText = toast.querySelector<HTMLElement>('.q-toast-text')!;
+    const undoButton = toast.querySelector<HTMLButtonElement>('.q-undo')!;
+    let undo: { boxes: [string, number][]; pallets: string[] } | null = null;
+    let toastTimer = 0;
+    const toastOn = () => !toast.hidden;
+    /** Gone after 8 s, but never while the visitor is pointing at it or on its button. */
+    const startToastTimer = () => {
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        if (toast.matches(':hover, :focus-within')) startToastTimer();
+        else hideToast();
+      }, 8000);
+    };
+    function hideToast() {
+      if (!toastOn()) return;
+      clearTimeout(toastTimer);
+      const hadFocus = toast.contains(document.activeElement);
+      toast.hidden = true;
+      undo = null;
+      if (hadFocus) (bar.hidden ? list.querySelector<HTMLElement>('.product:not([hidden]) .q-add') : bar.querySelector<HTMLElement>('.q-open'))?.focus();
+    }
+    const renderAll = () => {
+      for (const card of cards()) renderCard(card);
+      if (dialog.open) renderLines();
+      renderSummary();
+    };
+
+    function clearAll() {
+      const prices = pricesOn();
+      undo = { boxes: [...boxes], pallets: [...byPallet] };
+      boxes.clear();
+      byPallet.clear();
+      beforeSwitch.clear();
+      save();
+      toastText.textContent = prices ? L.cleared : L.clearedNoPrices;
+      toast.hidden = false;
+      if (dialog.open) dialog.close();
+      renderAll();
+      undoButton.focus();
+      startToastTimer();
+    }
+
+    undoButton.addEventListener('click', () => {
+      if (!undo) return;
+      for (const [k, v] of undo.boxes) boxes.set(k, v);
+      for (const k of undo.pallets) byPallet.add(k);
+      undo = null;
+      save();
+      renderAll();
+      hideToast();
+      bar.querySelector<HTMLElement>('.q-open')?.focus();
+    });
+    toast.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideToast();
+    });
+    toast.addEventListener('focusout', (e) => {
+      if (!toast.contains(e.relatedTarget as Node | null)) startToastTimer();
+    });
+    bar.querySelector('.q-clear')!.addEventListener('click', clearAll);
+    $('.q-clear-all').addEventListener('click', clearAll);
 
     // ---- Send ----
     const status = $('.q-status');
@@ -586,6 +677,8 @@ const labels = {
         if (!out.ok && out.error === 'interest') out = await post('Víveres Nezka');
         if (out.ok) {
           boxes.clear();
+          byPallet.clear();
+          beforeSwitch.clear();
           save();
           for (const card of cards()) renderCard(card);
           renderSummary();
@@ -833,6 +926,89 @@ const labels = {
     }
   }
 
+  /* Vaciar, in the bar: desktop only; on a phone the bar has no room and it lives in the panel. */
+  .q-clear {
+    display: none;
+    height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.875rem;
+    border: 2px solid rgb(255 255 255 / 0.5);
+    border-radius: 0.75rem;
+    color: white;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 150ms, border-color 150ms;
+  }
+  .q-clear:hover {
+    border-color: white;
+    background: rgb(255 255 255 / 0.12);
+  }
+  .q-clear svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  @media (min-width: 40rem) {
+    .q-clear {
+      display: flex;
+    }
+  }
+
+  /* "Cotización vaciada · Deshacer" */
+  .q-toast {
+    position: fixed;
+    inset-inline: 1rem;
+    inset-block-end: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: flex;
+    max-width: 26rem;
+    margin-inline: auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.125rem;
+    border-radius: 1rem;
+    background: var(--color-night);
+    color: white;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+  }
+  .q-toast[hidden] {
+    display: none;
+  }
+  .q-toast-text {
+    font-weight: 600;
+  }
+  .q-undo {
+    display: flex;
+    flex: none;
+    height: 2.75rem;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-mango);
+    color: var(--color-night);
+    font-weight: 800;
+  }
+  .q-undo:hover {
+    background: var(--color-gold-300);
+  }
+  .q-undo svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .q-toast:not([hidden]) {
+      animation: q-toast-in 300ms var(--ease-out-expo);
+    }
+  }
+  @keyframes q-toast-in {
+    from {
+      translate: 0 1.5rem;
+      opacity: 0;
+    }
+  }
+
   /* ---- Panel ---- */
   html:has(.q-panel[open]) {
     overflow: hidden;
@@ -912,6 +1088,43 @@ const labels = {
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-ink-muted);
+  }
+  .q-sec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .q-sec-row .q-sec {
+    margin-bottom: 0;
+  }
+  .q-clear-all {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.375rem;
+    margin-inline-end: -0.75rem;
+    padding: 0 0.75rem;
+    border-radius: 0.75rem;
+    color: var(--color-red-deep);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .q-clear-all[hidden] {
+    display: none;
+  }
+  .q-clear-all:hover {
+    background: rgb(215 25 31 / 0.08);
+  }
+  .q-clear-all svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  @media (min-width: 40rem) {
+    .q-clear-all {
+      min-height: 2.25rem;
+    }
   }
   .q-sec-data {
     margin-top: 1.25rem;
