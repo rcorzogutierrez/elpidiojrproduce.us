@@ -1,0 +1,236 @@
+---
+import { X } from '@lucide/astro';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = t(lang).catalog;
+---
+
+<dialog id="photo-zoom" class="pz" closedby="any" aria-labelledby="pz-title">
+  <button type="button" class="pz-close" aria-label={c.zoomClose} autofocus>
+    <X aria-hidden="true" />
+  </button>
+  <div class="pz-frame">
+    <img class="pz-img" alt="" decoding="async" />
+  </div>
+  <p class="pz-pinch">{c.zoomPinch}</p>
+  <div class="pz-cap">
+    <h2 id="pz-title"></h2>
+    <p class="pz-meta"></p>
+  </div>
+</dialog>
+
+<style is:global>
+  /* ---- Zoom button on the card photo (ProductCard.astro, photo-zoom.ts) ---- */
+  .zoom-btn {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    cursor: zoom-in;
+  }
+  .zoom-btn:focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  .zoom-badge {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    box-sizing: content-box;
+    width: 1rem;
+    height: 1rem;
+    padding: 0.375rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.94);
+    color: var(--color-brand-600);
+    box-shadow: 0 1px 4px rgb(14 31 82 / 0.28);
+  }
+  .zoom-btn:hover .zoom-badge {
+    background: var(--color-brand-600);
+    color: white;
+  }
+  /* The small List view photo keeps the button but not the badge. */
+  #catalog[data-view='list'] .zoom-badge {
+    display: none;
+  }
+
+  /* ---- The big photo ---- */
+  .pz {
+    width: min(42rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    background: white;
+    color: var(--color-ink);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5);
+    overscroll-behavior: contain;
+  }
+  .pz[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .pz::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(14 31 82 / 0.72);
+  }
+  .pz-close {
+    position: absolute;
+    inset-inline-end: 0.5rem;
+    inset-block-start: 0.5rem;
+    z-index: 1;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-gold-100);
+    color: var(--color-ink);
+  }
+  .pz-close:hover {
+    background: var(--color-gold-300);
+  }
+  .pz-close:focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  .pz-close svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  .pz-frame {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 3.25rem 1.5rem 0.5rem;
+  }
+  /* The app stores photos at 600 px: never show them bigger than that, so they stay sharp. */
+  .pz-img {
+    width: auto;
+    max-width: min(100%, 600px);
+    height: auto;
+    max-height: min(600px, calc(100dvh - 12rem));
+    object-fit: contain;
+  }
+  .pz-pinch {
+    display: none;
+    padding: 0.25rem 1rem 0;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--color-ink-muted);
+  }
+  .pz-cap {
+    margin-top: 0.5rem;
+    padding: 0.75rem 1.5rem 1.25rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .pz-cap h2 {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .pz-meta {
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    color: var(--color-ink-muted);
+  }
+  @media (pointer: coarse) {
+    .pz-pinch {
+      display: block;
+    }
+  }
+  /* Phone: the whole screen for the photo. */
+  @media (max-width: 40rem) {
+    .pz {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+    }
+    .pz-frame {
+      padding-inline: 0.75rem;
+    }
+    .pz-img {
+      max-height: 100%;
+    }
+    .pz-close {
+      inset-block-start: max(0.5rem, env(safe-area-inset-top));
+    }
+    .pz-cap {
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pz[open] {
+      animation: pz-in 250ms var(--ease-out-expo);
+    }
+    .pz[open]::backdrop {
+      animation: pz-fade 250ms ease-out;
+    }
+  }
+  @keyframes pz-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes pz-fade {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('photo-zoom') as HTMLDialogElement | null;
+  const list = document.getElementById('catalog');
+
+  if (dialog && list) {
+    const img = dialog.querySelector<HTMLImageElement>('.pz-img')!;
+    const title = dialog.querySelector<HTMLElement>('#pz-title')!;
+    const meta = dialog.querySelector<HTMLElement>('.pz-meta')!;
+
+    // One listener for every card, also the ones live-catalog.ts adds or changes later.
+    list.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('.zoom-btn');
+      const card = button?.closest<HTMLElement>('.product');
+      if (!button?.dataset.zoom || !card) return;
+      const name = card.querySelector('h3')?.textContent?.trim() ?? '';
+      const ref = card.querySelector('.card-foot .ref')?.textContent?.trim() ?? '';
+      const size = card.querySelector('h3 + p')?.textContent?.trim() ?? '';
+      img.removeAttribute('src');
+      img.src = button.dataset.zoom;
+      img.alt = name;
+      title.textContent = name;
+      meta.textContent = [size, ref].filter(Boolean).join(' · ');
+      dialog.showModal();
+    });
+
+    dialog.querySelector('.pz-close')!.addEventListener('click', () => dialog.close());
+
+    // Safari has no closedby yet: a click on the backdrop closes it too.
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        const inside =
+          r.top <= event.clientY && event.clientY <= r.bottom && r.left <= event.clientX && event.clientX <= r.right;
+        if (!inside) dialog.close();
+      });
+    }
+  }
+</script>

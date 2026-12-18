@@ -8,6 +8,7 @@ import ProduceCard from '../components/ProduceCard.astro';
 import QuoteBuilder from '../components/QuoteBuilder.astro';
 import BackToTop from '../components/BackToTop.astro';
 import NezkaShelf from '../components/NezkaShelf.astro';
+import PhotoZoom from '../components/PhotoZoom.astro';
 import { products, showcase } from '../products';
 import { formatDate } from '../live';
 import { produce } from '../produce';
@@ -137,6 +138,7 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
             palletText: m.products.pallet('{p}'),
             ref: m.products.ref,
             other: m.categories.other,
+            zoom: c.zoom('{n}'),
           })
         : undefined}
       class={`mt-3 grid grid-cols-2 sm:grid-cols-3 ${kind === 'nezka' ? 'gap-2 sm:gap-3 lg:grid-cols-5' : 'gap-3 sm:gap-4 lg:grid-cols-4'}`}>
@@ -239,6 +241,7 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
 
   <Contact lang={lang} />
   {kind === 'nezka' && <QuoteBuilder lang={lang} />}
+  {kind === 'nezka' && <PhotoZoom lang={lang} />}
   {kind === 'nezka' && <BackToTop lang={lang} target="catalog-title" after="catalog-status" />}
 </Base>
 

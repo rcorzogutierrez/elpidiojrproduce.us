@@ -7,6 +7,7 @@
  * "updated on" note. The next site build then draws them with optimized photos, for Google too.
  * If the request fails, the page stays as it was built.
  */
+import { checkZoom } from './photo-zoom';
 import { fetchShowcase, formatDate, formatPrice, refKey, type LiveItem } from './live';
 
 interface Labels {
@@ -22,6 +23,8 @@ interface Labels {
   palletText: string;
   ref: string;
   other: string;
+  /** "Ver foto grande: {n}", for the zoom button. */
+  zoom: string;
 }
 
 const searchText = (...parts: string[]) =>
@@ -61,6 +64,7 @@ function newCard(template: HTMLTemplateElement, item: LiveItem, labels: Labels):
   const photo = card.querySelector<HTMLImageElement>('.photo');
   if (photo && item.photoUrl) {
     photo.src = item.photoUrl;
+    card.dataset.photo = item.photoUrl;
     card.querySelector('.no-photo')?.remove();
   } else {
     photo?.remove();
@@ -72,7 +76,7 @@ function newCard(template: HTMLTemplateElement, item: LiveItem, labels: Labels):
  * A photo replaced in the app gets a new address (products/{id}/{uuid}.webp), so a card built
  * with the old one shows the new file straight from the app's storage until the next build.
  */
-function swapPhoto(card: HTMLElement, photoUrl: string): void {
+function swapPhoto(card: HTMLElement, photoUrl: string, labels: Labels): void {
   const built = card.dataset.photo;
   if (!built || !photoUrl || built === photoUrl) return;
   const img = card.querySelector<HTMLImageElement>('img');
@@ -80,6 +84,8 @@ function swapPhoto(card: HTMLElement, photoUrl: string): void {
   img.removeAttribute('srcset');
   img.src = photoUrl;
   card.dataset.photo = photoUrl;
+  // The new photo may be sharper or softer than the one the build measured.
+  checkZoom(card, labels.zoom);
 }
 
 export async function refresh(): Promise<void> {
@@ -104,6 +110,7 @@ export async function refresh(): Promise<void> {
       let card = cards.get(key);
       if (!card) {
         card = newCard(template, item, labels);
+        checkZoom(card, labels.zoom);
         cards.set(key, card);
         if (previous) previous.after(card);
         else list.prepend(card);
@@ -118,7 +125,7 @@ export async function refresh(): Promise<void> {
       card.remove();
       continue;
     }
-    swapPhoto(card, item.photoUrl);
+    swapPhoto(card, item.photoUrl, labels);
     setPallet(card, item.pallet, labels);
     if (item.price === undefined) delete card.dataset.price;
     else card.dataset.price = String(item.price);

@@ -1,6 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import { Boxes, Package } from '@lucide/astro';
+import { Image, getImage, inferRemoteSize } from 'astro:assets';
+import { Boxes, Package, ZoomIn } from '@lucide/astro';
+import { ZOOM_MIN } from '../photo-zoom';
 import type { Product } from '../products';
 import { formatPrice, refKey } from '../live';
 import { t, type Lang } from '../i18n';
@@ -27,6 +28,18 @@ const searchText = [product.brand, product.name.es, product.name.en, product.siz
 const BOX = 240;
 const imageClass =
   'size-full min-h-0 object-contain transition-[scale] duration-300 ease-(--ease-out-expo) group-hover:scale-105 motion-reduce:transition-none';
+// Photos sharp enough to enlarge (longest side >= ZOOM_MIN) open big in PhotoZoom.astro.
+async function zoomSource(image: Product['image']): Promise<string | undefined> {
+  if (!image) return undefined;
+  if (typeof image === 'string') {
+    const size = await inferRemoteSize(image).catch(() => undefined);
+    return size && Math.max(size.width, size.height) >= ZOOM_MIN ? image : undefined;
+  }
+  if (Math.max(image.width, image.height) < ZOOM_MIN) return undefined;
+  const big = await getImage({ src: image, width: Math.min(image.width, 800), format: 'webp' });
+  return big.src;
+}
+const zoom = await zoomSource(product.image);
 ---
 
 <li
@@ -44,7 +57,16 @@ const imageClass =
 >
   <div class="flex h-26 w-full items-center justify-center overflow-hidden bg-white p-1 sm:aspect-4/3 sm:h-auto sm:max-h-36">
     {
-      typeof product.image === 'string' ? (
+      zoom ? (
+        <button type="button" class="zoom-btn" data-zoom={zoom} aria-haspopup="dialog" aria-label={m.catalog.zoom(name)}>
+          {typeof product.image === 'string' ? (
+            <Image src={product.image} inferSize alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
+          ) : (
+            product.image && <Image src={product.image} alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
+          )}
+          <ZoomIn aria-hidden="true" class="zoom-badge" />
+        </button>
+      ) : typeof product.image === 'string' ? (
         <Image src={product.image} inferSize alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
       ) : product.image ? (
         <Image src={product.image} alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
@@ -69,7 +91,7 @@ const imageClass =
     </p>
     <div class="flex items-center justify-between gap-2 pt-1 text-xs">
       <span class="rounded-md bg-fresh-50 px-1.5 py-0.5 font-bold text-fresh-700">{m.categories[product.category]}</span>
-      <span class="text-ink-muted">{m.products.ref} {product.ref}</span>
+      <span class="ref text-ink-muted">{m.products.ref} {product.ref}</span>
     </div>
   </div>
 </li>
