@@ -1,0 +1,126 @@
+---
+/**
+ * Nezka hero shelf: five Nezka products standing on the red wave, stepped from small to tall
+ * and back. Decorative only (the page title already says what this is), so the images are
+ * hidden from assistive technology. Phones show the middle three beside the title.
+ */
+import { Image } from 'astro:assets';
+import mango from '../assets/hero/coconut-milk-drink-mango.webp';
+import coco from '../assets/hero/nezka-agua-de-coco-330ml.webp';
+import creamer from '../assets/hero/nezka-evaporated-creamer-12oz.webp';
+import mayo from '../assets/hero/mayonesa-tradicional-nezka.webp';
+import seasoning from '../assets/hero/nezka-mix-seasoning-250g.webp';
+
+// h = height in px on wide screens; it scales down with the screen in CSS.
+const items = [
+  { src: mango, h: 150, y: 22, r: -4 },
+  { src: coco, h: 170, y: 12, r: -1 },
+  { src: creamer, h: 200, y: 4, r: 0 },
+  { src: mayo, h: 178, y: -6, r: 2 },
+  { src: seasoning, h: 160, y: -14, r: 5 },
+];
+---
+
+<div class="shelf" aria-hidden="true">
+  {
+    items.map((x, i) => (
+      <Image
+        src={x.src}
+        alt=""
+        height={x.h}
+        densities={[1, 2]}
+        loading="eager"
+        decoding="async"
+        class="shelf-item"
+        style={`--h:${x.h}px;--y:${x.y}px;--r:${x.r}deg;--i:${i}`}
+      />
+    ))
+  }
+</div>
+
+<style>
+  .shelf {
+    position: absolute;
+    z-index: 1;
+    inset-inline-end: max(1rem, calc((100vw - 72rem) / 2 + 1.5rem));
+    bottom: 1.9rem;
+    display: flex;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  .shelf-item {
+    height: var(--h);
+    width: auto;
+    margin-inline-start: -1.1rem;
+    /* Static placement uses transform, so the motion below (translate/rotate) adds to it. */
+    transform: translateY(var(--y)) rotate(var(--r));
+    filter: drop-shadow(0 12px 10px rgb(92 8 11 / 0.38));
+  }
+  .shelf-item:nth-child(3) {
+    z-index: 1;
+  }
+
+  /* Tablets and small laptops: the middle three, a bit smaller. */
+  @media (max-width: 1279px) {
+    .shelf-item {
+      height: calc(var(--h) * 0.8);
+    }
+    .shelf-item:first-child,
+    .shelf-item:last-child {
+      display: none;
+    }
+  }
+
+  /* Phones: the middle three, small, beside the two-line title. */
+  @media (max-width: 767px) {
+    .shelf {
+      inset-inline-end: 1rem;
+      top: 1.4rem;
+      bottom: auto;
+    }
+    .shelf-item {
+      height: calc(var(--h) * 0.56);
+      margin-inline-start: -1.25rem;
+      transform: translateY(calc(var(--y) * 0.5)) rotate(var(--r));
+    }
+  }
+  /* Narrow phones: only the coconut water and the creamer, so the title keeps its room. */
+  @media (max-width: 374px) {
+    .shelf {
+      inset-inline-end: 0.75rem;
+    }
+    .shelf-item {
+      height: calc(var(--h) * 0.5);
+    }
+    .shelf-item:nth-child(4) {
+      display: none;
+    }
+  }
+  /* The narrowest phones: the creamer alone. */
+  @media (max-width: 339px) {
+    .shelf-item:nth-child(2) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* They rise onto the wave one after the other, then keep swaying gently, out of step. */
+    .shelf-item {
+      animation:
+        rise-in 900ms var(--ease-out-expo) calc(250ms + var(--i) * 90ms) both,
+        shelf-sway 4.8s ease-in-out calc(1.3s + var(--i) * 0.45s) infinite;
+    }
+  }
+
+  @keyframes shelf-sway {
+    0%,
+    100% {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+    50% {
+      translate: 0 -0.4rem;
+      rotate: 1.5deg;
+    }
+  }
+</style>
