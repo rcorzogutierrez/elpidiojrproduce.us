@@ -159,7 +159,7 @@ const labels = {
 }
 
 <script>
-  import { parseBoxes, quoteMessage, totals, type QuoteLine } from '../quote';
+  import { MAX_BOXES, parseBoxes, quoteMessage, totals, type QuoteLine } from '../quote';
   import { formatPrice } from '../live';
 
   const dialog = document.getElementById('quote-dialog') as HTMLDialogElement | null;
@@ -212,6 +212,11 @@ const labels = {
       return Number.isInteger(n) && n > 0 ? n : 0;
     };
     const inPallets = (key: string, card: HTMLElement) => byPallet.has(key) && perPallet(card) > 0;
+    /** Most a product can take: 9999 cases, or as many whole pallets as fit in them. */
+    const maxFor = (key: string) => {
+      const card = cardOf(key);
+      return card && inPallets(key, card) ? Math.max(1, Math.floor(MAX_BOXES / perPallet(card))) : MAX_BOXES;
+    };
     /** "2 pallets = 126 cajas". */
     const palletsText = (n: number, per: number) =>
       (n === 1 ? L.palletsOne : L.palletsMany.replace('2222', String(n))).replace('1111', String(n * per));
@@ -276,7 +281,7 @@ const labels = {
         if (document.activeElement !== input) input.value = String(n);
       } else if (n > 0) {
         ctl.dataset.unit = unit;
-        ctl.innerHTML = `${per ? unitSwitch(name, pallets) : ''}${stepper(name, n, '', pallets)}${per ? '<p class="q-eq"></p>' : ''}`;
+        ctl.innerHTML = `${per ? unitSwitch(name, pallets) : ''}${stepper(name, n, '', pallets)}${per ? '<p class="q-eq" aria-live="polite"></p>' : ''}`;
       } else if (!ctl.querySelector('.q-add')) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -392,10 +397,10 @@ const labels = {
       const n = boxes.get(key) ?? 0;
       if (pallets) {
         byPallet.add(key);
-        boxes.set(key, Math.max(1, Math.round(n / per)));
+        boxes.set(key, Math.min(Math.max(1, Math.round(n / per)), Math.max(1, Math.floor(MAX_BOXES / per))));
       } else {
         byPallet.delete(key);
-        boxes.set(key, Math.min(n * per, 9999));
+        boxes.set(key, Math.min(n * per, MAX_BOXES));
       }
       save();
       renderCard(card, 'unit');
@@ -411,11 +416,11 @@ const labels = {
       if (event.type === 'click') {
         if (el.dataset.q === 'unit-box' || el.dataset.q === 'unit-pallet') setUnit(key, el.dataset.q === 'unit-pallet');
         else if (el.dataset.q === 'add') set(key, 1, from);
-        else if (el.dataset.q === 'more') set(key, Math.min(n + 1, 9999), from);
+        else if (el.dataset.q === 'more') set(key, Math.min(n + 1, maxFor(key)), from);
         else if (el.dataset.q === 'less') set(key, n - 1, from);
       } else if (el.dataset.q === 'input') {
         const input = el as HTMLInputElement;
-        const typed = parseBoxes(input.value);
+        const typed = Math.min(parseBoxes(input.value), maxFor(key));
         // While typing, an empty box doesn't remove the product; leaving it at 0 does.
         if (event.type === 'input') {
           if (typed > 0) set(key, typed, from, true);
