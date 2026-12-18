@@ -23,6 +23,15 @@ const labels = {
   more: q.more('{n}'),
   boxesOf: q.boxesOf('{n}'),
   boxes: q.boxes,
+  buyBy: q.buyBy('{n}'),
+  unitBoxes: q.unitBoxes,
+  unitPallets: q.unitPallets,
+  pallets: q.pallets,
+  lessPallet: q.lessPallet('{n}'),
+  morePallet: q.morePallet('{n}'),
+  palletsOf: q.palletsOf('{n}'),
+  palletsOne: q.palletsEqual(1, 1111),
+  palletsMany: q.palletsEqual(2222, 1111),
   summary: q.summary(1111, 2222),
   title: q.title,
   titleNoPrices: q.titleNoPrices,
@@ -174,8 +183,16 @@ const labels = {
     } catch {
       /* nothing saved */
     }
+    /** Products bought by the pallet; for them `boxes` holds pallets, not cases. */
+    const byPallet = new Set<string>();
+    try {
+      for (const k of JSON.parse(sessionStorage.getItem(`${STORE}-pallets`) ?? '[]') as string[]) byPallet.add(k);
+    } catch {
+      /* nothing saved */
+    }
     const save = () => {
       try {
+        sessionStorage.setItem(`${STORE}-pallets`, JSON.stringify([...byPallet]));
         sessionStorage.setItem(STORE, JSON.stringify(Object.fromEntries(boxes)));
       } catch {
         /* private mode: the quote just isn't kept */
@@ -189,6 +206,15 @@ const labels = {
       const p = Number(card.dataset.price);
       return card.dataset.price && Number.isFinite(p) && p > 0 ? p : undefined;
     };
+    /** Cases per pallet, only when the app published a whole number. */
+    const perPallet = (card: HTMLElement) => {
+      const n = Number(card.dataset.pallet);
+      return Number.isInteger(n) && n > 0 ? n : 0;
+    };
+    const inPallets = (key: string, card: HTMLElement) => byPallet.has(key) && perPallet(card) > 0;
+    /** "2 pallets = 126 cajas". */
+    const palletsText = (n: number, per: number) =>
+      (n === 1 ? L.palletsOne : L.palletsMany.replace('2222', String(n))).replace('1111', String(n * per));
     const pricesOn = () => cards().some((c) => priceOf(c) !== undefined);
 
     function lines(): (QuoteLine & { key: string; card: HTMLElement })[] {
@@ -197,23 +223,39 @@ const labels = {
         const key = card.dataset.ref ?? '';
         const n = boxes.get(key);
         if (!n) continue;
-        out.push({ key, card, ref: card.dataset.refLabel ?? key, name: card.dataset.name ?? shownName(card), boxes: n, price: priceOf(card) });
+        const pallets = inPallets(key, card) ? n : undefined;
+        out.push({
+          key,
+          card,
+          ref: card.dataset.refLabel ?? key,
+          name: card.dataset.name ?? shownName(card),
+          boxes: pallets ? pallets * perPallet(card) : n,
+          pallets,
+          price: priceOf(card),
+        });
       }
       return out;
     }
 
     // ---- Counter on each card ----
-    function stepper(name: string, n: number, cls: string): string {
-      const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    function stepper(name: string, n: number, cls: string, pallets = false): string {
       return `<div class="q-step ${cls}">
-        <button type="button" class="q-less" data-q="less" aria-label="${esc(fill(L.less, name))}">−</button>
-        <input class="q-input" data-q="input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${n}" aria-label="${esc(fill(L.boxesOf, name))}">
-        <button type="button" class="q-more" data-q="more" aria-label="${esc(fill(L.more, name))}">+</button>
-        <span class="q-unit" aria-hidden="true">${esc(L.boxes)}</span>
+        <button type="button" class="q-less" data-q="less" aria-label="${esc(fill(pallets ? L.lessPallet : L.less, name))}">−</button>
+        <input class="q-input" data-q="input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${n}" aria-label="${esc(fill(pallets ? L.palletsOf : L.boxesOf, name))}">
+        <button type="button" class="q-more" data-q="more" aria-label="${esc(fill(pallets ? L.morePallet : L.more, name))}">+</button>
+        <span class="q-unit" aria-hidden="true">${esc(pallets ? L.pallets : L.boxes)}</span>
+      </div>`;
+    }
+    /** Cajas | Pallets, for products with a known number of cases per pallet. */
+    function unitSwitch(name: string, pallets: boolean): string {
+      return `<div class="q-seg" role="group" aria-label="${esc(fill(L.buyBy, name))}">
+        <button type="button" data-q="unit-box" aria-pressed="${!pallets}">${esc(L.unitBoxes)}</button>
+        <button type="button" data-q="unit-pallet" aria-pressed="${pallets}">${esc(L.unitPallets)}</button>
       </div>`;
     }
 
-    function renderCard(card: HTMLElement, focus?: 'add' | 'input') {
+    function renderCard(card: HTMLElement, focus?: 'add' | 'input' | 'unit') {
       const box = card.querySelector('.mt-auto');
       if (!box) return;
       let ctl = box.querySelector<HTMLElement>('.q-ctl');
@@ -222,14 +264,19 @@ const labels = {
         ctl.className = 'q-ctl';
         box.append(ctl);
       }
-      const n = boxes.get(card.dataset.ref ?? '') ?? 0;
+      const key = card.dataset.ref ?? '';
+      const n = boxes.get(key) ?? 0;
       const name = shownName(card);
+      const per = perPallet(card);
+      const pallets = inPallets(key, card);
+      const unit = per ? (pallets ? 'pallet' : 'box') : 'none';
       card.classList.toggle('in-quote', n > 0);
       const input = ctl.querySelector<HTMLInputElement>('.q-input');
-      if (n > 0 && input) {
+      if (n > 0 && input && ctl.dataset.unit === unit) {
         if (document.activeElement !== input) input.value = String(n);
       } else if (n > 0) {
-        ctl.innerHTML = stepper(name, n, '');
+        ctl.dataset.unit = unit;
+        ctl.innerHTML = `${per ? unitSwitch(name, pallets) : ''}${stepper(name, n, '', pallets)}${per ? '<p class="q-eq"></p>' : ''}`;
       } else if (!ctl.querySelector('.q-add')) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -239,7 +286,10 @@ const labels = {
         b.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>${L.add}</span>`;
         ctl.replaceChildren(b);
       }
+      const eq = ctl.querySelector<HTMLElement>('.q-eq');
+      if (eq) eq.textContent = n > 0 && pallets ? palletsText(n, per) : '';
       if (focus === 'input') ctl.querySelector<HTMLInputElement>('.q-input')?.select();
+      if (focus === 'unit') ctl.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
       if (focus === 'add') ctl.querySelector<HTMLElement>('.q-add')?.focus();
     }
 
@@ -272,6 +322,8 @@ const labels = {
       for (const ln of ls) {
         const sub = lineList.querySelector<HTMLElement>(`li[data-ref="${CSS.escape(ln.key)}"] .q-sub`);
         if (sub) sub.textContent = ln.price === undefined ? '' : formatPrice(ln.price * ln.boxes);
+        const eq = lineList.querySelector<HTMLElement>(`li[data-ref="${CSS.escape(ln.key)}"] .q-eq`);
+        if (eq && ln.pallets) eq.textContent = palletsText(ln.pallets, perPallet(ln.card));
       }
     }
 
@@ -297,7 +349,7 @@ const labels = {
           const name = shownName(ln.card);
           const price = ln.price === undefined ? (prices ? L.noPrice : '') : L.perBox.replace('{p}', formatPrice(ln.price));
           li.innerHTML = `${src ? `<img src="${src}" alt="" width="56" height="56">` : '<span class="q-noimg"></span>'}
-            <div class="q-line-main"><p class="q-line-name"></p><p class="q-line-meta"></p>${stepper(name, ln.boxes, 'q-step-sm')}</div>
+            <div class="q-line-main"><p class="q-line-name"></p><p class="q-line-meta"></p>${stepper(name, ln.pallets ?? ln.boxes, 'q-step-sm', !!ln.pallets)}${ln.pallets ? '<p class="q-eq"></p>' : ''}</div>
             <p class="q-sub"></p>`;
           li.querySelector('.q-line-name')!.textContent = name;
           li.querySelector('.q-line-meta')!.textContent = [`Ref. ${ln.ref}`, meta, palletText, price].filter(Boolean).join(' · ');
@@ -310,7 +362,10 @@ const labels = {
     function set(key: string, n: number, from: 'card' | 'panel', typing = false) {
       const had = boxes.get(key) ?? 0;
       if (n > 0) boxes.set(key, n);
-      else boxes.delete(key);
+      else {
+        boxes.delete(key);
+        byPallet.delete(key);
+      }
       save();
       const card = cardOf(key);
       if (card) renderCard(card, from === 'card' && !typing ? (n === 0 ? 'add' : had === 0 ? 'input' : undefined) : undefined);
@@ -329,13 +384,33 @@ const labels = {
       renderSummary();
     }
 
+    /** Cajas ⇄ Pallets on a card: the same amount, in the other unit (at least 1 pallet). */
+    function setUnit(key: string, pallets: boolean) {
+      const card = cardOf(key);
+      if (!card || inPallets(key, card) === pallets) return;
+      const per = perPallet(card);
+      const n = boxes.get(key) ?? 0;
+      if (pallets) {
+        byPallet.add(key);
+        boxes.set(key, Math.max(1, Math.round(n / per)));
+      } else {
+        byPallet.delete(key);
+        boxes.set(key, Math.min(n * per, 9999));
+      }
+      save();
+      renderCard(card, 'unit');
+      if (dialog.open) renderLines();
+      renderSummary();
+    }
+
     function onStep(event: Event, from: 'card' | 'panel') {
       const el = (event.target as HTMLElement).closest<HTMLElement>('[data-q]');
       if (!el) return;
       const key = el.closest<HTMLElement>(from === 'card' ? '.product' : '.q-line')?.dataset.ref ?? '';
       const n = boxes.get(key) ?? 0;
       if (event.type === 'click') {
-        if (el.dataset.q === 'add') set(key, 1, from);
+        if (el.dataset.q === 'unit-box' || el.dataset.q === 'unit-pallet') setUnit(key, el.dataset.q === 'unit-pallet');
+        else if (el.dataset.q === 'add') set(key, 1, from);
         else if (el.dataset.q === 'more') set(key, Math.min(n + 1, 9999), from);
         else if (el.dataset.q === 'less') set(key, n - 1, from);
       } else if (el.dataset.q === 'input') {
@@ -367,6 +442,7 @@ const labels = {
     const sync = () => {
       const keys = new Set(cards().map((c) => c.dataset.ref ?? ''));
       for (const k of [...boxes.keys()]) if (!keys.has(k)) boxes.delete(k);
+      for (const k of [...byPallet]) if (!keys.has(k)) byPallet.delete(k);
       save();
       for (const card of cards()) renderCard(card);
       if (dialog.open) renderLines();
@@ -600,6 +676,45 @@ const labels = {
   .q-ctl .q-unit {
     display: none;
   }
+  /* Cajas | Pallets */
+  .q-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+    padding: 0.25rem;
+    border-radius: 0.875rem;
+    background: var(--color-brand-50);
+  }
+  .q-seg button {
+    height: 2.75rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-brand-700);
+    transition: background-color 150ms, color 150ms;
+  }
+  .q-seg button:hover {
+    background: white;
+  }
+  .q-seg button[aria-pressed='true'] {
+    background: var(--color-brand-600);
+    color: white;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+  }
+  .q-eq {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-brand-700);
+    font-variant-numeric: tabular-nums;
+  }
+  .q-eq:empty {
+    display: none;
+  }
+  .q-line .q-eq {
+    margin-top: 0.25rem;
+  }
   .product.in-quote {
     border-color: var(--color-brand-600);
     box-shadow: 0 0 0 2px var(--color-brand-600);
@@ -619,6 +734,9 @@ const labels = {
     }
     .q-ctl .q-unit {
       display: inline;
+    }
+    .q-seg button {
+      height: 2rem;
     }
   }
 
