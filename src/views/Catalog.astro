@@ -1,5 +1,5 @@
 ---
-import { Boxes, MessageCircle, Package, Search } from '@lucide/astro';
+import { Boxes, LayoutGrid, List, MessageCircle, Package, Search } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import Wave from '../components/Wave.astro';
@@ -50,7 +50,7 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
     <div class="h-3 bg-accent-600"></div>
   </section>
 
-  <section class="wrap py-8 sm:py-10">
+  <section class={`wrap py-8 sm:py-10 ${kind === 'nezka' ? 'max-w-7xl px-3 sm:px-6' : ''}`}>
     <form id="catalog-filters" class="grid gap-4" role="search" hidden>
       <div class="relative max-w-md">
         <label for="q" class="mb-1 block text-sm font-semibold">{c.search}</label>
@@ -86,9 +86,26 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
       </fieldset>
     </form>
 
-    <p id="catalog-status" class="mt-6 text-sm font-semibold text-ink-muted" role="status">
-      {c.count(items.length)}
-    </p>
+    <div class="mt-6 flex items-center justify-between gap-3">
+      <p id="catalog-status" class="text-sm font-semibold text-ink-muted" role="status">
+        {c.count(items.length)}
+      </p>
+      {
+        kind === 'nezka' && (
+          /* Cards (default) or List. Shown and wired by the inline script under the list. */
+          <div id="catalog-view" class="view-switch" role="group" aria-label={c.viewAs} hidden>
+            <button type="button" data-view="cards" aria-pressed="true">
+              <LayoutGrid aria-hidden="true" />
+              <span>{c.viewCards}</span>
+            </button>
+            <button type="button" data-view="list" aria-pressed="false">
+              <List aria-hidden="true" />
+              <span>{c.viewList}</span>
+            </button>
+          </div>
+        )
+      }
+    </div>
 
     <h2 class="sr-only">{p.h1}</h2>
     <ul
@@ -110,13 +127,45 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
             other: m.categories.other,
           })
         : undefined}
-      class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+      class={`mt-3 grid grid-cols-2 sm:grid-cols-3 ${kind === 'nezka' ? 'gap-2 sm:gap-3 lg:grid-cols-5' : 'gap-3 sm:gap-4 lg:grid-cols-4'}`}>
       {
         kind === 'produce'
           ? produce.map((x, i) => <ProduceCard item={x} lang={lang} index={i} />)
           : products.map((x, i) => <ProductCard product={x} lang={lang} index={i} />)
       }
     </ul>
+    {
+      kind === 'nezka' && (
+        /* Runs right after the list is parsed, so a saved List view shows without a flash of cards. */
+        <script is:inline>
+          (() => {
+            const KEY = 'nezka-view';
+            const list = document.getElementById('catalog');
+            const box = document.getElementById('catalog-view');
+            if (!list || !box) return;
+            const buttons = box.querySelectorAll('button');
+            const show = (view) => {
+              list.dataset.view = view;
+              for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+            };
+            let saved = null;
+            try {
+              saved = localStorage.getItem(KEY);
+            } catch {}
+            show(saved === 'list' ? 'list' : 'cards');
+            box.hidden = false;
+            box.addEventListener('click', (e) => {
+              const b = e.target.closest('button[data-view]');
+              if (!b) return;
+              show(b.dataset.view);
+              try {
+                localStorage.setItem(KEY, b.dataset.view);
+              } catch {}
+            });
+          })();
+        </script>
+      )
+    }
 
     {
       kind === 'nezka' && (
@@ -124,10 +173,10 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
            card as ProductCard, filled in the browser. */
         <template id="catalog-card">
           <li
-            class="product group is-in flex flex-col rounded-3xl border border-line bg-white p-3 hover:-translate-y-1.5 hover:shadow-[0_18px_30px_-18px_rgb(92_8_11/0.45)] sm:p-4"
+            class="product group is-in flex flex-col rounded-2xl border border-line bg-white p-2.5 hover:-translate-y-1 hover:shadow-[0_18px_30px_-18px_rgb(92_8_11/0.45)]"
             data-reveal
             data-category="other">
-            <div class="flex aspect-square items-center justify-center overflow-hidden bg-white p-2 sm:p-5">
+            <div class="flex h-26 w-full items-center justify-center overflow-hidden bg-white p-1 sm:aspect-4/3 sm:h-auto sm:max-h-36">
               <img
                 alt=""
                 width="240"
@@ -137,16 +186,16 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
                 class="photo size-full min-h-0 object-contain transition-[scale] duration-300 ease-(--ease-out-expo) group-hover:scale-105 motion-reduce:transition-none" />
               <Package aria-hidden="true" class="no-photo size-14 text-gold-300" />
             </div>
-            <h3 class="name mt-3 line-clamp-2 min-h-[2lh] text-[0.9375rem] leading-snug font-bold"></h3>
-            <p class="meta mt-1 text-sm text-ink-muted"></p>
-            <p class="pallet mt-0.5 flex items-center gap-1.5 text-sm text-ink-muted" hidden>
-              <Boxes aria-hidden="true" class="size-4 shrink-0" />
+            <h3 class="name mt-1.5 line-clamp-2 min-h-[2lh] text-sm leading-tight font-bold"></h3>
+            <p class="meta mt-0.5 text-[0.8125rem] text-ink-muted"></p>
+            <p class="pallet flex items-center gap-1 text-[0.8125rem] text-ink-muted" hidden>
+              <Boxes aria-hidden="true" class="size-3.5 shrink-0" />
               <span></span>
             </p>
-            <div class="mt-auto">
-              <p class="price pt-1.5 text-base font-bold text-brand-600 tabular-nums" hidden></p>
-              <div class="flex items-center justify-between gap-2 pt-3 text-xs">
-                <span class="category rounded-md bg-fresh-50 px-2 py-1 font-bold text-fresh-700"></span>
+            <div class="card-foot flex flex-1 flex-col">
+              <p class="price pt-1.5 text-[0.9375rem] font-bold text-brand-600 tabular-nums" hidden></p>
+              <div class="flex items-center justify-between gap-2 pt-1 text-xs">
+                <span class="category rounded-md bg-fresh-50 px-1.5 py-0.5 font-bold text-fresh-700"></span>
                 <span class="ref text-ink-muted"></span>
               </div>
             </div>
@@ -279,3 +328,167 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
   import { refresh } from '../live-catalog';
   refresh();
 </script>
+
+<style is:global>
+  /* ---- Nezka: Cards | List ---- */
+  .view-switch {
+    display: inline-grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.125rem;
+    padding: 0.125rem;
+    border-radius: 0.75rem;
+    background: var(--color-brand-50);
+  }
+  .view-switch[hidden] {
+    display: none;
+  }
+  .view-switch button {
+    display: flex;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0 0.875rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-brand-700);
+    transition: background-color 150ms, color 150ms;
+  }
+  .view-switch button:hover {
+    background: white;
+  }
+  .view-switch button[aria-pressed='true'] {
+    background: var(--color-brand-600);
+    color: white;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+  }
+  .view-switch svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  @media (min-width: 40rem) and (pointer: fine) {
+    .view-switch button {
+      height: 2.125rem;
+    }
+  }
+
+  /* List view: one row per product. The card markup is the same; only the layout changes. */
+  #catalog[data-view='list'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+  #catalog[data-view='list'] .product {
+    display: grid;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding: 0.625rem;
+    border-radius: 0.875rem;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-areas:
+      'photo name'
+      'photo size'
+      'photo pallet'
+      'photo price'
+      'photo cat'
+      'ctl ctl';
+  }
+  #catalog[data-view='list'] .product:hover {
+    translate: none;
+  }
+  #catalog[data-view='list'] .product > div:first-child {
+    grid-area: photo;
+    width: 4.5rem;
+    height: 4.5rem;
+    aspect-ratio: auto;
+    max-height: none;
+    padding: 0.125rem;
+  }
+  #catalog[data-view='list'] .product h3 {
+    grid-area: name;
+    margin: 0;
+    min-height: 0;
+    font-size: 0.9375rem;
+  }
+  #catalog[data-view='list'] .product h3 + p {
+    grid-area: size;
+    margin: 0;
+  }
+  #catalog[data-view='list'] .product .pallet {
+    grid-area: pallet;
+  }
+  #catalog[data-view='list'] .card-foot {
+    display: contents;
+  }
+  #catalog[data-view='list'] .product .price {
+    grid-area: price;
+    padding: 0;
+  }
+  #catalog[data-view='list'] .card-foot > div:not(.q-ctl) {
+    grid-area: cat;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding-top: 0.125rem;
+    white-space: nowrap;
+  }
+  #catalog[data-view='list'] .q-ctl {
+    grid-area: ctl;
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    align-items: center;
+    margin: 0;
+    padding-top: 0.5rem;
+  }
+  #catalog[data-view='list'] .q-ctl .q-add,
+  #catalog[data-view='list'] .q-eq {
+    grid-column: 1 / -1;
+  }
+  #catalog[data-view='list'] .q-seg {
+    margin: 0;
+  }
+  #catalog[data-view='list'] .q-step {
+    min-width: 0;
+  }
+  #catalog[data-view='list'] .q-ctl .q-unit {
+    display: none;
+  }
+  #catalog[data-view='list'] .q-ctl .q-step input {
+    flex: 1;
+    width: auto;
+  }
+  @media (min-width: 64rem) {
+    #catalog[data-view='list'] .product {
+      row-gap: 0.125rem;
+      padding: 0.375rem 0.75rem;
+      grid-template-columns: 3.5rem auto minmax(0, 1fr) 9.5rem 11rem 17.5rem;
+      grid-template-areas:
+        'photo name name price cat ctl'
+        'photo size pallet price cat ctl';
+    }
+    #catalog[data-view='list'] .product > div:first-child {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+    #catalog[data-view='list'] .product h3 {
+      -webkit-line-clamp: 1;
+    }
+    #catalog[data-view='list'] .product .pallet {
+      margin-left: 0.5rem;
+    }
+    #catalog[data-view='list'] .card-foot > div:not(.q-ctl) {
+      justify-content: space-between;
+      padding: 0;
+    }
+    #catalog[data-view='list'] .q-ctl {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      padding: 0;
+    }
+    #catalog[data-view='list'] .q-ctl .q-step input {
+      flex: none;
+      width: 3.25rem;
+    }
+  }
+</style>

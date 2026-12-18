@@ -134,6 +134,10 @@ const es = {
     filter: 'Categoría',
     all: 'Todos',
     count: (n: number) => (n === 1 ? '1 producto' : `${n} productos`),
+    /** Nezka: how the visitor sees the products (remembered in this browser). */
+    viewAs: 'Ver como',
+    viewCards: 'Tarjetas',
+    viewList: 'Lista',
     empty: 'No encontramos productos con esa búsqueda.',
     ask: '¿No ve lo que busca? Pregúntenos, conseguimos más productos.',
     /** Floating button that takes the visitor back to the start of the list. */
@@ -328,6 +332,9 @@ const en: typeof es = {
     filter: 'Category',
     all: 'All',
     count: (n: number) => (n === 1 ? '1 product' : `${n} products`),
+    viewAs: 'View as',
+    viewCards: 'Cards',
+    viewList: 'List',
     empty: 'No products match your search.',
     ask: "Don't see what you need? Ask us, we can source more products.",
     toTop: 'Top',

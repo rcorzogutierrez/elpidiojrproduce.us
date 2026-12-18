@@ -35,3 +35,8 @@ The site is Elpidio Jr.'s business card turned into a place: a warm **gold field
 - Focal moment: on load the hero wave sweeps in from the left (clip-path) while the mascots rise; while scrolling, the wave's ribbons drift at different speeds (`animation-timeline: scroll()`).
 - Supporting: board rows enter as one staggered list (`animation-timeline: view()`); the header gains a shadow after scrolling; card tilt; buttons press 1px; native cross-document view transitions with the logo persisting.
 - All gated by `prefers-reduced-motion: no-preference` and `@supports`; content is visible by default.
+
+## Nezka catalog density (18 Dec 2026)
+
+- Rafa found the Nezka cards wasted space. Cards are compact: 5 per row on desktop (catalog section up to `max-w-7xl`), 2 on phone, photo 4:3 capped at 9rem (6.5rem on phone), price right under size/pallet, only the quote controls pinned to the bottom. Quote controls are 32 px with a mouse and 44 px on phones and touch screens.
+- Visitors can switch **Tarjetas | Lista** above the grid; the choice is remembered in the browser (`localStorage` `nezka-view`). Cards are the default. List view reuses the same card markup with a grid layout (`#catalog[data-view='list']` in `views/Catalog.astro`).

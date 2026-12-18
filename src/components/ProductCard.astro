@@ -30,7 +30,7 @@ const imageClass =
 ---
 
 <li
-  class="product group flex flex-col rounded-3xl border border-line bg-white p-3 hover:-translate-y-1.5 hover:shadow-[0_18px_30px_-18px_rgb(92_8_11/0.45)] sm:p-4"
+  class="product group flex flex-col rounded-2xl border border-line bg-white p-2.5 hover:-translate-y-1 hover:shadow-[0_18px_30px_-18px_rgb(92_8_11/0.45)]"
   data-reveal
   style={`--d:${index % 4}`}
   data-category={product.category}
@@ -42,7 +42,7 @@ const imageClass =
   data-pallet={/^[1-9]\d*$/.test(product.pallet ?? '') ? product.pallet : undefined}
   data-photo={typeof product.image === 'string' ? product.image : undefined}
 >
-  <div class="flex aspect-square items-center justify-center overflow-hidden bg-white p-2 sm:p-5">
+  <div class="flex h-26 w-full items-center justify-center overflow-hidden bg-white p-1 sm:aspect-4/3 sm:h-auto sm:max-h-36">
     {
       typeof product.image === 'string' ? (
         <Image src={product.image} inferSize alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
@@ -53,21 +53,22 @@ const imageClass =
       )
     }
   </div>
-  <h3 class="mt-3 line-clamp-2 min-h-[2lh] text-[0.9375rem] leading-snug font-bold" title={name}>{name}</h3>
-  <p class="mt-1 text-sm text-ink-muted">
+  <h3 class="mt-1.5 line-clamp-2 min-h-[2lh] text-sm leading-tight font-bold" title={name}>{name}</h3>
+  <p class="mt-0.5 text-[0.8125rem] text-ink-muted">
     {product.size}{product.size && product.pack ? ' · ' : ''}{product.pack ? m.products.pack(product.pack) : ''}
   </p>
-  <p class="pallet mt-0.5 flex items-center gap-1.5 text-sm text-ink-muted" hidden={!product.pallet}>
-    <Boxes aria-hidden="true" class="size-4 shrink-0" />
+  <p class="pallet flex items-center gap-1 text-[0.8125rem] text-ink-muted" hidden={!product.pallet}>
+    <Boxes aria-hidden="true" class="size-3.5 shrink-0" />
     <span>{product.pallet && m.products.pallet(product.pallet)}</span>
   </p>
-  {/* Price, category and Ref. sit at the bottom, so they line up across a row. */}
-  <div class="mt-auto">
-    <p class="price pt-1.5 text-base font-bold text-brand-600 tabular-nums" hidden={product.price === undefined}>
+  {/* Price, category and Ref. follow the size; only the quote controls (.q-ctl) sit at the bottom,
+      so the buttons line up across a row without a gap above the price. */}
+  <div class="card-foot flex flex-1 flex-col">
+    <p class="price pt-1.5 text-[0.9375rem] font-bold text-brand-600 tabular-nums" hidden={product.price === undefined}>
       {product.price !== undefined && m.products.price(formatPrice(product.price))}
     </p>
-    <div class="flex items-center justify-between gap-2 pt-3 text-xs">
-      <span class="rounded-md bg-fresh-50 px-2 py-1 font-bold text-fresh-700">{m.categories[product.category]}</span>
+    <div class="flex items-center justify-between gap-2 pt-1 text-xs">
+      <span class="rounded-md bg-fresh-50 px-1.5 py-0.5 font-bold text-fresh-700">{m.categories[product.category]}</span>
       <span class="text-ink-muted">{m.products.ref} {product.ref}</span>
     </div>
   </div>
