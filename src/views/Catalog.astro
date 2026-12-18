@@ -6,6 +6,7 @@ import Wave from '../components/Wave.astro';
 import ProductCard from '../components/ProductCard.astro';
 import ProduceCard from '../components/ProduceCard.astro';
 import QuoteBuilder from '../components/QuoteBuilder.astro';
+import BackToTop from '../components/BackToTop.astro';
 import { products, showcase } from '../products';
 import { formatDate } from '../live';
 import { produce } from '../produce';
@@ -35,7 +36,7 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
 <Base lang={lang} route={kind === 'produce' ? 'products' : 'nezka'} title={p.title} description={p.description}>
   <section class="gold-field relative overflow-hidden" aria-labelledby="catalog-title">
     <div class="wrap pt-10 pb-4 sm:pt-14">
-      <h1 id="catalog-title" class="catalog-h1 display text-[clamp(2.75rem,8vw,5.5rem)] text-brand-600">{p.h1}</h1>
+      <h1 id="catalog-title" tabindex="-1" class="catalog-h1 display text-[clamp(2.75rem,8vw,5.5rem)] text-brand-600">{p.h1}</h1>
       <p id="catalog-lead" class="catalog-lead mt-3 max-w-[56ch] text-lg font-medium">{lead}</p>
       {
         live && (
@@ -171,6 +172,7 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
 
   <Contact lang={lang} />
   {kind === 'nezka' && <QuoteBuilder lang={lang} />}
+  {kind === 'nezka' && <BackToTop lang={lang} target="catalog-title" after="catalog-status" />}
 </Base>
 
 <style>

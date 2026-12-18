@@ -136,6 +136,9 @@ const es = {
     count: (n: number) => (n === 1 ? '1 producto' : `${n} productos`),
     empty: 'No encontramos productos con esa búsqueda.',
     ask: '¿No ve lo que busca? Pregúntenos, conseguimos más productos.',
+    /** Floating button that takes the visitor back to the start of the list. */
+    toTop: 'Arriba',
+    toTopLabel: 'Volver arriba',
   },
   produce: {
     title: 'Produce fresco al por mayor en Miami | Elpidio Jr. Produce Co.',
@@ -310,6 +313,8 @@ const en: typeof es = {
     count: (n: number) => (n === 1 ? '1 product' : `${n} products`),
     empty: 'No products match your search.',
     ask: "Don't see what you need? Ask us, we can source more products.",
+    toTop: 'Top',
+    toTopLabel: 'Back to top',
   },
   produce: {
     title: 'Wholesale Fresh Produce in Miami | Elpidio Jr. Produce Co.',
