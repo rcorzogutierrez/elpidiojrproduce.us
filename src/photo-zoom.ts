@@ -42,13 +42,22 @@ export function setZoom(card: HTMLElement, src: string | null, label: string): v
   btn.insertAdjacentHTML('beforeend', ZOOM_ICON);
 }
 
-/** Measures a photo shown straight from the app's storage and offers zoom if it is big enough. */
+/**
+ * Measures a photo shown straight from the app's storage and offers zoom if it is big enough.
+ * The size comes from a separate image: right after a card's src changes, some browsers (Safari)
+ * still report the old photo's size and `complete`, which hid the zoom on replaced photos.
+ */
 export function checkZoom(card: HTMLElement, label: string): void {
-  const img = photoBox(card)?.querySelector('img');
   const src = card.dataset.photo;
-  if (!img || !src) return setZoom(card, null, label);
-  const decide = () =>
-    setZoom(card, Math.max(img.naturalWidth, img.naturalHeight) >= ZOOM_MIN ? src : null, label);
-  if (img.complete && img.naturalWidth) decide();
-  else img.addEventListener('load', decide, { once: true });
+  if (!photoBox(card)?.querySelector('img') || !src) return setZoom(card, null, label);
+  const probe = new Image();
+  probe.src = src;
+  probe
+    .decode()
+    .then(() => {
+      if (card.dataset.photo !== src) return;
+      const big = Math.max(probe.naturalWidth, probe.naturalHeight) >= ZOOM_MIN;
+      setZoom(card, big ? src : null, label);
+    })
+    .catch(() => setZoom(card, null, label));
 }
