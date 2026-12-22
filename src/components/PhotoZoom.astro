@@ -58,9 +58,13 @@ const c = t(lang).catalog;
     background: var(--color-brand-600);
     color: white;
   }
-  /* The small List view photo keeps the button but not the badge. */
+  /* The small List view photo gets a smaller badge in the same corner. */
   #catalog[data-view='list'] .zoom-badge {
-    display: none;
+    inset-inline-end: -0.125rem;
+    inset-block-end: -0.125rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    padding: 0.25rem;
   }
 
   /* ---- The big photo ---- */
