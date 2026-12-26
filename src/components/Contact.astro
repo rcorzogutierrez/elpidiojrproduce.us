@@ -50,12 +50,21 @@ const id = lang === 'es' ? 'contacto' : 'contact';
 
     <div class="wrap mt-14" data-reveal>
       <div class="overflow-hidden rounded-[2rem] border-4 border-gold-300 bg-gold-100 shadow-2xl shadow-black/30">
+        <!-- The map is the heaviest thing on the page; it loads only when the visitor scrolls near it. -->
         <iframe
           title={m.mapTitle}
-          src={business.mapsEmbed}
+          data-map-src={business.mapsEmbed}
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
           class="block h-72 w-full sm:h-96"></iframe>
+        <noscript>
+          <iframe
+            title={m.mapTitle}
+            src={business.mapsEmbed}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            class="block h-72 w-full sm:h-96"></iframe>
+        </noscript>
       </div>
       <p class="mt-4 flex flex-wrap items-center gap-3">
         <a href={business.mapsHref} class="btn btn-outline-light" rel="noopener" target="_blank">
@@ -67,3 +76,28 @@ const id = lang === 'es' ? 'contacto' : 'contact';
     </div>
   </div>
 </section>
+
+<script is:inline>
+  // Gives the map its address when it comes within about one screen of view. The browser's own
+  // loading="lazy" starts much earlier (several screens ahead), so it loaded Google Maps on almost
+  // every visit to the home page, even for visitors who never scroll down to it.
+  (() => {
+    const frames = document.querySelectorAll('iframe[data-map-src]');
+    const load = (f) => {
+      if (f.dataset.mapSrc) f.src = f.dataset.mapSrc;
+      delete f.dataset.mapSrc;
+    };
+    if (!('IntersectionObserver' in window)) return frames.forEach(load);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          load(e.target);
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+    frames.forEach((f) => io.observe(f));
+  })();
+</script>
