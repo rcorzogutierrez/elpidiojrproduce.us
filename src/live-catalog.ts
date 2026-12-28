@@ -64,6 +64,7 @@ function newCard(template: HTMLTemplateElement, item: LiveItem, labels: Labels):
   const photo = card.querySelector<HTMLImageElement>('.photo');
   if (photo && item.photoUrl) {
     photo.src = item.photoUrl;
+    photo.alt = card.dataset.name ?? '';
     card.dataset.photo = item.photoUrl;
     card.querySelector('.no-photo')?.remove();
   } else {

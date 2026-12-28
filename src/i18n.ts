@@ -157,10 +157,12 @@ const es = {
     searchPlaceholder: 'Ej. lechuga, cilantro, yuca',
   },
   products: {
-    title: 'Productos Nezka al por mayor | Elpidio Jr. Produce Co.',
+    title: 'Víveres Nezka al por mayor en Miami | Elpidio Jr. Produce Co.',
     description:
-      'Víveres Nezka y otras marcas al por mayor en Miami: snacks, galletas, dulces, bebidas, lácteos, despensa y desechables.',
-    h1: 'Productos Nezka',
+      'Víveres latinos Nezka al por mayor en Miami: chips de plátano, galletas, agua de coco, leche evaporada, café y más, por caja o pallet.',
+    h1: 'Productos Nezka al por mayor en Miami',
+    /** Hidden heading over the product grid (the H1 already names the page). */
+    listTitle: 'Lista de productos Nezka',
     lead: 'Pregunte por la lista de precios.',
     searchPlaceholder: 'Ej. galletas, coco, arroz',
     pack: (p: string) => `Caja: ${p}`,
@@ -168,7 +170,7 @@ const es = {
     pallet: (p: string) => (/^\d+$/.test(p) ? `Pallet: ${p} cajas` : `Pallet: ${p}`),
     ref: 'Ref.',
     /** Lead when the app publishes prices. */
-    leadPrices: 'Precios al por mayor, por caja.',
+    leadPrices: 'Víveres latinos para bodegas, supermercados y restaurantes en todo Miami-Dade. Precios por caja o pallet, FOB Miami.',
     /** Subtle note under the lead with the date of the last publication from the app. */
     updated: (date: string, prices: boolean) =>
       prices ? `Precios actualizados el ${date}. Sujetos a cambio.` : `Lista actualizada el ${date}.`,
@@ -356,16 +358,17 @@ const en: typeof es = {
     searchPlaceholder: 'E.g. lettuce, cilantro, yuca',
   },
   products: {
-    title: 'Wholesale Nezka Products | Elpidio Jr. Produce Co.',
+    title: 'Nezka Wholesale Latin Groceries in Miami | Elpidio Jr. Produce Co.',
     description:
-      'Wholesale Nezka and other grocery brands in Miami: snacks, cookies, candy, drinks, dairy, pantry and disposables.',
-    h1: 'Nezka products',
+      'Wholesale Nezka Latin groceries in Miami: plantain chips, cookies, coconut water, evaporated milk, coffee and more, by the case or pallet.',
+    h1: 'Nezka products, wholesale in Miami',
+    listTitle: 'Nezka product list',
     lead: 'Ask for the price list.',
     searchPlaceholder: 'E.g. cookies, coconut, rice',
     pack: (p: string) => `Case: ${p}`,
     pallet: (p: string) => (/^\d+$/.test(p) ? `Pallet: ${p} cases` : `Pallet: ${p}`),
     ref: 'Ref.',
-    leadPrices: 'Wholesale prices, per case.',
+    leadPrices: 'Latin groceries for bodegas, supermarkets and restaurants across Miami-Dade. Prices per case or pallet, FOB Miami.',
     updated: (date: string, prices: boolean) =>
       prices ? `Prices updated ${date}. Subject to change.` : `List updated ${date}.`,
     perBox: 'case',
