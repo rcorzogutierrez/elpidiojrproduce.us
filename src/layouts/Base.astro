@@ -10,9 +10,11 @@ interface Props {
   route: RouteKey;
   title: string;
   description: string;
+  /** More schema.org data for this page (e.g. the Nezka product list), next to the business. */
+  structuredData?: object[];
 }
 
-const { lang, route, title, description } = Astro.props;
+const { lang, route, title, description, structuredData: pageData = [] } = Astro.props;
 const m = t(lang);
 const site = Astro.site!;
 const url = (path: string) => new URL(path, site).href;
@@ -86,6 +88,7 @@ const structuredData = {
     <meta name="twitter:card" content="summary_large_image" />
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    {pageData.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
     <script is:inline>
       if ('IntersectionObserver' in window) document.documentElement.classList.add('reveal-ready');
     </script>

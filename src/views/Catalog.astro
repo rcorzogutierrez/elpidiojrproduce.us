@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import { Boxes, LayoutGrid, List, MessageCircle, Package, Search } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
@@ -12,7 +13,7 @@ import PhotoZoom from '../components/PhotoZoom.astro';
 import { products, showcase } from '../products';
 import { formatDate } from '../live';
 import { produce } from '../produce';
-import { business, categories, produceCategories, t, type Lang } from '../i18n';
+import { business, categories, produceCategories, routes, t, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -33,9 +34,54 @@ const groups = (kind === 'produce' ? produceCategories : categories).map((id) =>
 // Nezka: what the app published last (null when it couldn't be read; then no note, no prices).
 const live = kind === 'nezka' ? showcase : null;
 const lead = live?.showPrices ? m.products.leadPrices : p.lead;
+
+// Nezka: the products for Google as a schema.org list, with the price only when the app publishes it.
+const pageUrl = new URL(routes[kind === 'produce' ? 'products' : 'nezka'][lang], Astro.site).href;
+const productList =
+  kind === 'nezka'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: m.products.listTitle,
+        url: pageUrl,
+        numberOfItems: products.length,
+        itemListElement: await Promise.all(
+          products.map(async (x, i) => {
+            const name = [x.brand, x.name[lang]].filter(Boolean).join(' ');
+            const image = !x.image
+              ? undefined
+              : typeof x.image === 'string'
+                ? x.image
+                : new URL((await getImage({ src: x.image, width: 600, format: 'webp' })).src, Astro.site).href;
+            return {
+              '@type': 'ListItem',
+              position: i + 1,
+              item: {
+                '@type': 'Product',
+                name: x.size ? `${name} ${x.size}` : name,
+                sku: x.ref,
+                ...(x.brand && { brand: { '@type': 'Brand', name: x.brand } }),
+                ...(image && { image }),
+                category: m.categories[x.category],
+                ...(x.price !== undefined &&
+                  live?.showPrices && {
+                    offers: {
+                      '@type': 'Offer',
+                      price: x.price.toFixed(2),
+                      priceCurrency: 'USD',
+                      url: pageUrl,
+                      seller: { '@id': `${business.url}/#business` },
+                    },
+                  }),
+              },
+            };
+          }),
+        ),
+      }
+    : null;
 ---
 
-<Base lang={lang} route={kind === 'produce' ? 'products' : 'nezka'} title={p.title} description={p.description}>
+<Base lang={lang} route={kind === 'produce' ? 'products' : 'nezka'} title={p.title} description={p.description} structuredData={productList ? [productList] : []}>
   <section class="gold-field relative overflow-hidden" aria-labelledby="catalog-title">
     <div class="wrap pt-10 pb-4 sm:pt-14">
       <h1
@@ -44,15 +90,15 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
         class:list={[
           'catalog-h1 display text-brand-600',
           kind === 'nezka'
-            ? 'max-w-[7ch] text-[clamp(2.75rem,6vw,4.75rem)] md:max-w-none'
+            ? 'max-w-[9ch] text-[clamp(2.25rem,6vw,4.75rem)] md:max-w-none'
             : 'text-[clamp(2.75rem,8vw,5.5rem)]',
         ]}>
         {p.h1}
       </h1>
-      <p id="catalog-lead" class:list={['catalog-lead mt-3 text-lg font-medium', kind === 'nezka' ? 'max-w-[34ch]' : 'max-w-[56ch]']}>{lead}</p>
+      <p id="catalog-lead" class:list={['catalog-lead mt-3 text-lg font-medium', kind === 'nezka' ? 'max-w-[44ch]' : 'max-w-[56ch]']}>{lead}</p>
       {
         live && (
-          <p id="catalog-updated" class="catalog-lead mt-1.5 max-w-[34ch] text-sm text-ink">
+          <p id="catalog-updated" class="catalog-lead mt-1.5 max-w-[44ch] text-sm text-ink">
             {m.products.updated(formatDate(live.publishedAt, lang), live.showPrices)}
           </p>
         )
@@ -120,7 +166,7 @@ const lead = live?.showPrices ? m.products.leadPrices : p.lead;
       }
     </div>
 
-    <h2 class="sr-only">{p.h1}</h2>
+    <h2 class="sr-only">{kind === 'nezka' ? m.products.listTitle : p.h1}</h2>
     <ul
       id="catalog"
       data-kind={kind}

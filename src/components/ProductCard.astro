@@ -17,6 +17,8 @@ const { product, lang, index = 0 } = Astro.props;
 const m = t(lang);
 const name = product.brand ? `${product.brand} ${product.name[lang]}` : product.name[lang];
 // The quote (quote.ts) sends the Spanish name to the CRM, whatever the page language.
+// Photo description for Google Images and screen readers: the product and its size.
+const alt = [name, product.size].filter(Boolean).join(' ');
 const quoteName = [product.brand, product.name.es, product.size].filter(Boolean).join(' ');
 const searchText = [product.brand, product.name.es, product.name.en, product.size, product.ref]
   .join(' ')
@@ -60,16 +62,16 @@ const zoom = await zoomSource(product.image);
       zoom ? (
         <button type="button" class="zoom-btn" data-zoom={zoom} aria-haspopup="dialog" aria-label={m.catalog.zoom(name)}>
           {typeof product.image === 'string' ? (
-            <Image src={product.image} inferSize alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
+            <Image src={product.image} inferSize alt={alt} width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
           ) : (
-            product.image && <Image src={product.image} alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
+            product.image && <Image src={product.image} alt={alt} width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
           )}
           <ZoomIn aria-hidden="true" class="zoom-badge" />
         </button>
       ) : typeof product.image === 'string' ? (
-        <Image src={product.image} inferSize alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
+        <Image src={product.image} inferSize alt={alt} width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
       ) : product.image ? (
-        <Image src={product.image} alt="" width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
+        <Image src={product.image} alt={alt} width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
       ) : (
         <Package aria-hidden="true" class="size-14 text-gold-300" />
       )
