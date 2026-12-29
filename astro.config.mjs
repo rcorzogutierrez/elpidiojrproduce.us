@@ -2,6 +2,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import trimPhotos from './src/trim-photos';
 
 const SITE = 'https://elpidiojrproduce.us';
 // Spanish page, English page. Slugs differ (/productos, /en/products), so the pairs are listed by hand.
@@ -37,6 +38,8 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
+    // The app's photos cut to the product with the same small margin (src/trim-photos.ts).
+    trimPhotos(),
     // Each page lists its Spanish and English versions, the same hreflang links as the page head (Base.astro).
     sitemap({
       serialize(item) {
