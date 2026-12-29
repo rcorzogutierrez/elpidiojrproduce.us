@@ -200,6 +200,8 @@ const c = t(lang).catalog;
 </style>
 
 <script>
+  import { track } from '../analytics';
+
   const dialog = document.getElementById('photo-zoom') as HTMLDialogElement | null;
   const list = document.getElementById('catalog');
 
@@ -222,6 +224,7 @@ const c = t(lang).catalog;
       title.textContent = name;
       meta.textContent = [size, ref].filter(Boolean).join(' · ');
       dialog.showModal();
+      track('photo_zoom', { item_id: card.dataset.refLabel ?? card.dataset.ref ?? ref, item_name: name });
     });
 
     dialog.querySelector('.pz-close')!.addEventListener('click', () => dialog.close());

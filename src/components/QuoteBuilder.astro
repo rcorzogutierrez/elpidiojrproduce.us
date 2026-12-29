@@ -184,6 +184,7 @@ const labels = {
 <script>
   import { MAX_BOXES, parseBoxes, quoteMessage, totals, type QuoteLine } from '../quote';
   import { formatPrice } from '../live';
+  import { track } from '../analytics';
 
   const dialog = document.getElementById('quote-dialog') as HTMLDialogElement | null;
   const list = document.getElementById('catalog');
@@ -400,6 +401,9 @@ const labels = {
       }
       save();
       const card = cardOf(key);
+      if (had === 0 && n > 0) {
+        track('add_to_quote', { item_id: card?.dataset.refLabel ?? key, item_name: card?.dataset.name ?? '' });
+      }
       if (card) renderCard(card, from === 'card' && !typing ? (n === 0 ? 'add' : had === 0 ? 'input' : undefined) : undefined);
       if (from === 'panel' && n === 0) {
         // The line goes away: keep the focus in the panel, on the next line or the title.
@@ -676,6 +680,8 @@ const labels = {
         // If the CRM only takes its own list of interests, fall back to the contact form's one.
         if (!out.ok && out.error === 'interest') out = await post('Víveres Nezka');
         if (out.ok) {
+          const sentLines = lines();
+          track('quote_sent', { products: sentLines.length, boxes: totals(sentLines).boxes });
           boxes.clear();
           byPallet.clear();
           beforeSwitch.clear();
