@@ -6,7 +6,7 @@
  */
 
 /** Measurement ID of the site's Analytics property. Change it here if the property changes. */
-export const GA_ID = 'G-ZV7ETRYV4C';
+export const GA_ID = 'G-KPCHY95Q69';
 
 type Gtag = (command: 'event', name: string, params?: Record<string, string | number>) => void;
 
