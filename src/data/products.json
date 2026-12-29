@@ -715,9 +715,21 @@
    "es": "Wafer de vainilla",
    "en": "Vanilla Wafer"
   },
-  "size": "3.52 oz (100 g)",
-  "pack": "30",
+  "size": "80 g",
+  "pack": "40",
   "image": "../assets/products/60.png"
+ },
+ {
+  "id": "61",
+  "category": "cookies",
+  "brand": "Nezka",
+  "name": {
+   "es": "Wafer de chocolate",
+   "en": "Chocolate Wafer"
+  },
+  "size": "80 g",
+  "pack": "40",
+  "image": "../assets/products/61.png"
  },
  {
   "id": "62",
@@ -727,8 +739,8 @@
    "es": "Wafer de fresa",
    "en": "Strawberry Wafer"
   },
-  "size": "3.52 oz (100 g)",
-  "pack": "30",
+  "size": "80 g",
+  "pack": "40",
   "image": "../assets/products/62.png"
  },
  {
@@ -1063,8 +1075,8 @@
    "es": "Wafer de dulce de leche",
    "en": "Dulce de Leche Wafer"
   },
-  "size": "3.52 oz (100 g)",
-  "pack": "30",
+  "size": "80 g",
+  "pack": "40",
   "image": "../assets/products/90.png"
  },
  {
