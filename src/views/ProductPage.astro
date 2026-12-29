@@ -1,0 +1,521 @@
+---
+/**
+ * A Nezka product's own page (/nezka/<slug>, /en/nezka/<slug>), so Google can show this site for
+ * the product's name. Everything comes from what the app publishes (src/products.ts): photos
+ * (front, back, case), size, case, pallet, price when prices are shown, and the description,
+ * ingredients and allergens typed in the product's "Página web" section. What is missing is not
+ * shown. The quote is the same one as on /nezka (QuoteBuilder.astro, kept for the browser tab).
+ */
+import { Image, getImage, inferRemoteSize } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { Boxes, ChevronRight, ClipboardList, Package, ZoomIn } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import QuoteBuilder from '../components/QuoteBuilder.astro';
+import PhotoZoom from '../components/PhotoZoom.astro';
+import { ZOOM_MIN } from '../photo-zoom';
+import { pagePath, products, showcase, type Product } from '../products';
+import { formatPrice, refKey } from '../live';
+import { trimmedPhoto } from '../live-photos';
+import { business, routes, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  product: Product;
+}
+
+const { lang, product } = Astro.props;
+const m = t(lang);
+const d = m.pdp;
+const site = Astro.site!;
+const abs = (path: string) => new URL(path, site).href;
+
+const name = product.brand ? `${product.brand} ${product.name[lang]}` : product.name[lang];
+const fullName = [name, product.size].filter(Boolean).join(' ');
+const category = m.categories[product.category];
+const paths = { es: pagePath(product.slug, 'es'), en: pagePath(product.slug, 'en') };
+const nezkaHref = routes.nezka[lang];
+const categoryHref = `${nezkaHref}?c=${product.category}`;
+const page = product.page;
+const about = lang === 'es' ? page.descriptionEs : page.descriptionEn;
+const description = about ?? d.description(fullName, product.pack, product.pallet);
+const allergens = (page.allergens ?? []).map((a) => d.allergens[a]);
+const showPrice = !!showcase?.showPrices && product.price !== undefined;
+
+// ---- Photos: front (the card's photo), back and case, only those that exist ----
+type Source = ImageMetadata | string;
+interface Photo {
+  key: 'front' | 'back' | 'case';
+  label: string;
+  src: Source;
+  /** The original, big enough to enlarge (longest side >= ZOOM_MIN). */
+  zoom?: string;
+}
+async function zoomOf(src: Source): Promise<string | undefined> {
+  if (typeof src === 'string') {
+    const size = await inferRemoteSize(src).catch(() => undefined);
+    return size && Math.max(size.width, size.height) >= ZOOM_MIN ? src : undefined;
+  }
+  if (Math.max(src.width, src.height) < ZOOM_MIN) return undefined;
+  return (await getImage({ src, width: Math.min(src.width, 800), format: 'webp' })).src;
+}
+/** The app's photos are cut to the product by the build (trim-photos.ts) when possible. */
+const shown = (src: Source): Source => (typeof src === 'string' ? (trimmedPhoto(src) ?? src) : src);
+const raw: [Photo['key'], Source | undefined][] = [
+  ['front', product.image],
+  ['back', page.photoBackUrl],
+  ['case', page.photoCaseUrl],
+];
+const photos: Photo[] = await Promise.all(
+  raw
+    .filter((r): r is [Photo['key'], Source] => !!r[1])
+    .map(async ([key, src]) => ({ key, label: d.photoNames[key], src, zoom: await zoomOf(src) })),
+);
+const BIG = 560;
+const imageProps = (src: Source, size: number) => {
+  const s = shown(src);
+  return typeof s === 'string'
+    ? { src: s, inferSize: true as const, width: size, height: size }
+    : { src: s, width: Math.round(size * Math.min(1, s.width / s.height)), height: Math.round(size * Math.min(1, s.height / s.width)) };
+};
+const absolute = async (src: Source, width = 800) =>
+  typeof src === 'string' ? src : abs((await getImage({ src, width: Math.min(src.width, width), format: 'webp' })).src);
+const imageUrls = await Promise.all(photos.map((p) => absolute(p.src)));
+const thumbOf = async (src: Source | undefined) =>
+  src ? (await getImage({ ...imageProps(src, 112), fit: 'contain', background: '#ffffff', format: 'webp' })).src : '';
+
+// ---- Related: up to 4 more of the same group; the rest of the catalog stays in the page,
+// hidden, so the shared quote keeps every product it already holds (QuoteBuilder.astro). ----
+const related = products
+  .filter((p) => p.category === product.category && p.slug !== product.slug)
+  .slice(0, 4);
+const onPage = new Set([product.slug, ...related.map((p) => p.slug)]);
+const others = await Promise.all(
+  products
+    .filter((p) => !onPage.has(p.slug))
+    .map(async (p) => ({
+      p,
+      shown: p.brand ? `${p.brand} ${p.name[lang]}` : p.name[lang],
+      thumb: await thumbOf(p.image),
+    })),
+);
+const quoteName = (p: Product) => [p.brand, p.name.es, p.size].filter(Boolean).join(' ');
+const metaOf = (p: Product) => [p.size, p.pack ? m.products.pack(p.pack) : ''].filter(Boolean).join(' · ');
+const palletData = (p: Product) => (/^[1-9]\d*$/.test(p.pallet) ? p.pallet : undefined);
+
+// ---- For Google ----
+const pageUrl = abs(paths[lang]);
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: fullName,
+    sku: product.ref,
+    ...(product.brand && { brand: { '@type': 'Brand', name: product.brand } }),
+    ...(imageUrls.length && { image: imageUrls }),
+    description,
+    category,
+    url: pageUrl,
+    ...(showPrice && {
+      offers: {
+        '@type': 'Offer',
+        price: product.price!.toFixed(2),
+        priceCurrency: 'USD',
+        url: pageUrl,
+        seller: { '@id': `${business.url}/#business` },
+      },
+    }),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { name: d.home, item: abs(routes.home[lang]) },
+      { name: 'Nezka', item: abs(nezkaHref) },
+      { name: category, item: abs(categoryHref) },
+      { name: fullName, item: pageUrl },
+    ].map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })),
+  },
+];
+const shareImage = photos[0]
+  ? typeof photos[0].src === 'string'
+    ? { url: photos[0].src, width: 600, height: 600 }
+    : { url: imageUrls[0], width: Math.min(photos[0].src.width, 800), height: Math.round((Math.min(photos[0].src.width, 800) * photos[0].src.height) / photos[0].src.width) }
+  : undefined;
+const mainThumb = await thumbOf(product.image);
+---
+
+<Base
+  lang={lang}
+  route="nezka"
+  paths={paths}
+  title={d.title(fullName)}
+  description={description}
+  structuredData={structuredData}
+  image={shareImage}>
+  <div id="catalog" class="pdp" data-lang={lang}>
+    <nav aria-label={d.breadcrumb} class="wrap max-w-6xl pt-5 text-sm text-ink-muted">
+      <ol class="flex flex-wrap items-center gap-x-1 gap-y-0.5">
+        {
+          [
+            { href: routes.home[lang], label: d.home },
+            { href: nezkaHref, label: 'Nezka' },
+            { href: categoryHref, label: category },
+          ].map((c) => (
+            <li class="flex items-center gap-1">
+              <a href={c.href} class="crumb">{c.label}</a>
+              <ChevronRight aria-hidden="true" class="size-4" />
+            </li>
+          ))
+        }
+        <li aria-current="page" class="py-2.5 text-ink">{fullName}</li>
+      </ol>
+    </nav>
+
+    <article
+      class="product wrap grid max-w-6xl gap-6 pt-2 pb-10 md:grid-cols-2 md:gap-10"
+      data-ref={refKey(product.ref)}
+      data-ref-label={product.ref}
+      data-name={quoteName(product)}
+      data-shown={name}
+      data-meta={metaOf(product)}
+      data-pallet-text={product.pallet ? m.products.pallet(product.pallet) : ''}
+      data-thumb={mainThumb}
+      data-add-label={d.addToQuote}
+      data-price={product.price}
+      data-pallet={palletData(product)}>
+      <div class="md:sticky md:top-28 md:self-start">
+        <div class="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-3xl border border-line bg-white p-4 sm:aspect-square sm:p-6">
+          {
+            photos.length ? (
+              <button
+                type="button"
+                class="zoom-btn pdp-zoom"
+                data-zoom={photos[0].zoom}
+                data-zoom-alt={`${fullName}: ${photos[0].label}`}
+                aria-haspopup="dialog"
+                aria-label={m.catalog.zoom(`${fullName}, ${photos[0].label}`)}
+                data-zoom-label={m.catalog.zoom(`${fullName}, {p}`)}
+                disabled={!photos[0].zoom}>
+                {photos.map((p, i) => (
+                  <Image
+                    {...imageProps(p.src, BIG)}
+                    alt={`${fullName}: ${p.label}`}
+                    fit="contain"
+                    background="#ffffff"
+                    densities={[1, 2]}
+                    format="webp"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : undefined}
+                    class="pdp-photo size-full object-contain"
+                    data-photo={p.key}
+                    data-zoom={p.zoom ?? ''}
+                    data-label={p.label}
+                    hidden={i > 0}
+                  />
+                ))}
+                <span class="pdp-zoom-badge" hidden={!photos[0].zoom}>
+                  <ZoomIn aria-hidden="true" class="size-4" />
+                  {d.zoom}
+                </span>
+              </button>
+            ) : (
+              <Package aria-hidden="true" class="size-20 text-gold-300" />
+            )
+          }
+        </div>
+        {
+          photos.length > 1 && (
+            <ul class="mt-3 grid grid-cols-3 gap-3" aria-label={d.photos}>
+              {photos.map((p, i) => (
+                <li>
+                  <button
+                    type="button"
+                    class="pdp-thumb"
+                    data-show={p.key}
+                    aria-pressed={i === 0 ? 'true' : 'false'}
+                    aria-label={d.showPhoto(p.label)}>
+                    <Image
+                      {...imageProps(p.src, 160)}
+                      alt=""
+                      fit="contain"
+                      background="#ffffff"
+                      densities={[1, 2]}
+                      format="webp"
+                      loading="lazy"
+                      class="size-full min-h-0 object-contain"
+                    />
+                    <span class="text-xs font-semibold text-ink-muted" aria-hidden="true">{p.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+
+      <div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="rounded-md bg-fresh-50 px-1.5 py-0.5 font-bold text-fresh-700">{category}</span>
+          <span class="text-ink-muted">{m.products.ref} {product.ref}</span>
+        </div>
+        <h1 class="display mt-2 text-[clamp(2rem,4.5vw,3.25rem)] text-brand-600">{fullName}</h1>
+
+        <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 rounded-2xl border border-line bg-white p-4 text-[0.9375rem] sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3">
+          {
+            product.size && (
+              <div>
+                <dt class="text-xs font-semibold text-ink-muted">{d.size}</dt>
+                <dd class="font-bold">{product.size}</dd>
+              </div>
+            )
+          }
+          {
+            product.pack && (
+              <div>
+                <dt class="text-xs font-semibold text-ink-muted">{d.case}</dt>
+                <dd class="font-bold">{d.caseValue(product.pack)}</dd>
+              </div>
+            )
+          }
+          {
+            product.pallet && (
+              <div>
+                <dt class="flex items-center gap-1 text-xs font-semibold text-ink-muted">
+                  <Boxes aria-hidden="true" class="size-3.5" />
+                  {d.pallet}
+                </dt>
+                <dd class="font-bold">{d.palletValue(product.pallet)}</dd>
+              </div>
+            )
+          }
+        </dl>
+
+        {
+          showPrice ? (
+            <p class="mt-5 text-2xl font-extrabold text-brand-600 tabular-nums">
+              {formatPrice(product.price!)} <span class="text-base font-semibold text-ink">{d.perCase}</span>
+            </p>
+          ) : (
+            <p class="mt-5 font-semibold">{m.products.lead}</p>
+          )
+        }
+        {/* The quote controls (QuoteBuilder.astro) go here. */}
+        <div class="card-foot pdp-buy"></div>
+        <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
+          {showPrice && <span>{m.products.fob}</span>}
+          <button type="button" class="pdp-see" hidden>
+            <ClipboardList aria-hidden="true" class="size-4" />
+            {d.seeQuote}
+          </button>
+        </p>
+
+        {
+          about && (
+            <>
+              <h2 class="mt-8 text-xl font-extrabold text-brand-600">{d.aboutTitle}</h2>
+              <p class="mt-2 max-w-[60ch] leading-relaxed">{about}</p>
+            </>
+          )
+        }
+        {
+          (page.ingredients || allergens.length > 0) && (
+            <>
+              <h2 class="mt-7 text-xl font-extrabold text-brand-600">{d.ingredientsTitle}</h2>
+              {page.ingredients && (
+                <p class="mt-2 max-w-[60ch] leading-relaxed whitespace-pre-line">
+                  <b>{d.ingredients}</b> {page.ingredients}
+                </p>
+              )}
+              {allergens.length > 0 && <p class="mt-3 font-bold">{d.contains(allergens.join(', '))}</p>}
+            </>
+          )
+        }
+      </div>
+    </article>
+
+    {
+      related.length > 0 && (
+        <section class="wrap max-w-6xl pb-12" aria-labelledby="related-title">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="related-title" class="display text-2xl text-brand-600 sm:text-3xl">
+              {product.category === 'other' ? d.relatedOther : d.related(category)}
+            </h2>
+            <a href={nezkaHref} class="crumb text-sm">{d.all}</a>
+          </div>
+          <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            {related.map((p, i) => <ProductCard product={p} lang={lang} index={i} />)}
+          </ul>
+        </section>
+      )
+    }
+
+    {/* The rest of the catalog, hidden: what the quote needs to list products added on other pages. */}
+    <ul hidden>
+      {
+        others.map(({ p, shown, thumb }) => (
+          <li
+            class="product"
+            hidden
+            data-ref={refKey(p.ref)}
+            data-ref-label={p.ref}
+            data-name={quoteName(p)}
+            data-shown={shown}
+            data-meta={metaOf(p)}
+            data-pallet-text={p.pallet ? m.products.pallet(p.pallet) : ''}
+            data-thumb={thumb}
+            data-price={p.price}
+            data-pallet={palletData(p)}
+          />
+        ))
+      }
+    </ul>
+  </div>
+
+  <QuoteBuilder lang={lang} />
+  <PhotoZoom lang={lang} />
+</Base>
+
+<style is:global>
+  .pdp .crumb {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border-radius: 0.25rem;
+    font-weight: 600;
+    color: var(--color-brand-600);
+    text-underline-offset: 4px;
+  }
+  .pdp .crumb:hover {
+    text-decoration-line: underline;
+  }
+  .pdp .crumb:focus-visible,
+  .pdp-thumb:focus-visible,
+  .pdp-see:focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  .pdp-zoom:disabled {
+    cursor: default;
+  }
+  .pdp-zoom-badge {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.95);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.12),
+      0 0 0 1px var(--color-line);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-brand-600);
+  }
+  .pdp-zoom-badge[hidden] {
+    display: none;
+  }
+  .pdp-thumb {
+    display: flex;
+    aspect-ratio: 1;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: white;
+  }
+  .pdp-thumb[aria-pressed='true'] {
+    border: 2px solid var(--color-brand-600);
+  }
+  .pdp-thumb:hover {
+    border-color: var(--color-brand-600);
+  }
+  /* The quote controls, larger than on the cards: one product, the page's main action. */
+  .pdp .product.in-quote {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .pdp-buy {
+    max-width: 22rem;
+  }
+  .pdp-buy .q-ctl {
+    padding-top: 1rem;
+  }
+  .pdp-buy .q-add,
+  .pdp-buy .q-step button,
+  .pdp-buy .q-step input,
+  .pdp-buy .q-seg button {
+    height: 3rem !important;
+  }
+  .pdp-buy .q-step button {
+    width: 3rem !important;
+  }
+  .pdp-buy .q-add {
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    background: var(--color-brand-600);
+    color: white;
+  }
+  .pdp-buy .q-add:hover {
+    background: var(--color-brand-700);
+  }
+  .pdp-buy .q-ctl .q-unit {
+    display: inline;
+  }
+  .pdp-buy .q-eq {
+    font-size: 0.875rem;
+  }
+  .pdp-see {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.25rem;
+    font-weight: 700;
+    color: var(--color-brand-600);
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+  }
+  .pdp-see[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  // Thumbnails: show that photo big; the zoom follows the photo shown.
+  const frame = document.querySelector<HTMLButtonElement>('.pdp-zoom');
+  const thumbs = [...document.querySelectorAll<HTMLButtonElement>('.pdp-thumb')];
+  const badge = document.querySelector<HTMLElement>('.pdp-zoom-badge');
+  for (const thumb of thumbs) {
+    thumb.addEventListener('click', () => {
+      for (const t of thumbs) t.setAttribute('aria-pressed', String(t === thumb));
+      for (const img of frame?.querySelectorAll<HTMLImageElement>('.pdp-photo') ?? []) {
+        const on = img.dataset.photo === thumb.dataset.show;
+        img.hidden = !on;
+        if (!on || !frame) continue;
+        frame.setAttribute('aria-label', (frame.dataset.zoomLabel ?? '').replace('{p}', img.dataset.label ?? ''));
+        frame.dataset.zoom = img.dataset.zoom ?? '';
+        frame.dataset.zoomAlt = img.alt;
+        frame.disabled = !img.dataset.zoom;
+        if (badge) badge.hidden = !img.dataset.zoom;
+      }
+    });
+  }
+
+  // "See my quote" while the quote has something: opens the same panel as the bar.
+  const bar = document.getElementById('quote-bar');
+  const see = document.querySelector<HTMLButtonElement>('.pdp-see');
+  if (bar && see) {
+    const sync = () => (see.hidden = bar.hidden);
+    new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ['hidden'] });
+    sync();
+    see.addEventListener('click', () => bar.querySelector<HTMLButtonElement>('.q-open')?.click());
+  }
+</script>

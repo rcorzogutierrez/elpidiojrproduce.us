@@ -7,9 +7,11 @@ import { business, routes, t, type Lang, type RouteKey } from '../i18n';
 interface Props {
   lang: Lang;
   route: RouteKey;
+  /** The same page in the other language, when it is not `routes[route]`. */
+  otherPath?: string;
 }
 
-const { lang, route } = Astro.props;
+const { lang, route, otherPath } = Astro.props;
 const m = t(lang);
 const other: Lang = lang === 'es' ? 'en' : 'es';
 const home = routes.home[lang];
@@ -61,7 +63,7 @@ const links = [
         }
         <li>
           <a
-            href={routes[route][other]}
+            href={otherPath ?? routes[route][other]}
             hreflang={other}
             lang={other}
             class="lang-link"

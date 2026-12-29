@@ -18,7 +18,20 @@ export interface LiveItem {
   photoUrl: string;
   /** Price per box, only when prices are shown. */
   price?: number;
+  /** For the product's own page (each one only when the app has it). */
+  descriptionEs?: string;
+  descriptionEn?: string;
+  /** Exactly as printed on the pack. */
+  ingredients?: string;
+  allergens?: Allergen[];
+  /** Extra photos: the back of the pack and the case. */
+  photoBackUrl?: string;
+  photoCaseUrl?: string;
 }
+
+/** Allergen codes the app uses (US labels + sesame), in the order they are listed. */
+export const ALLERGENS = ['milk', 'egg', 'wheat', 'soy', 'peanut', 'treeNut', 'sesame', 'fish', 'shellfish'] as const;
+export type Allergen = (typeof ALLERGENS)[number];
 
 export interface Showcase {
   items: LiveItem[];
@@ -59,6 +72,17 @@ export function parseShowcase(doc: unknown): Showcase | null {
       pallet: text(f.pallet).trim(),
       photoUrl: text(f.photoUrl),
     };
+    for (const key of ['descriptionEs', 'descriptionEn', 'ingredients'] as const) {
+      const value = text(f[key]).trim();
+      if (value) item[key] = value;
+    }
+    const codes = new Set((f.allergens?.arrayValue?.values ?? []).map((v) => v.stringValue));
+    const allergens = ALLERGENS.filter((a) => codes.has(a));
+    if (allergens.length) item.allergens = allergens;
+    for (const key of ['photoBackUrl', 'photoCaseUrl'] as const) {
+      const value = text(f[key]);
+      if (value.startsWith('https://')) item[key] = value;
+    }
     const price = num(f.price);
     if (showPrices && price !== undefined && Number.isFinite(price) && price > 0) item.price = price;
     items.push(item);

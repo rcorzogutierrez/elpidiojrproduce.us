@@ -2,7 +2,7 @@
 import { Image, getImage, inferRemoteSize } from 'astro:assets';
 import { Boxes, Package, ZoomIn } from '@lucide/astro';
 import { ZOOM_MIN } from '../photo-zoom';
-import type { Product } from '../products';
+import { pagePath, type Product } from '../products';
 import { formatPrice, refKey } from '../live';
 import { trimmedPhoto } from '../live-photos';
 import { t, type Lang } from '../i18n';
@@ -93,7 +93,9 @@ const zoom = await zoomSource(product.image);
       )
     }
   </div>
-  <h3 class="mt-1.5 line-clamp-2 min-h-[2lh] text-sm leading-tight font-bold" title={name}>{name}</h3>
+  <h3 class="mt-1.5 line-clamp-2 min-h-[2lh] text-sm leading-tight font-bold" title={name}>
+    <a href={pagePath(product.slug, lang)} class="card-link">{name}</a>
+  </h3>
   <p class="mt-0.5 text-[0.8125rem] text-ink-muted">
     {product.size}{product.size && product.pack ? ' · ' : ''}{product.pack ? m.products.pack(product.pack) : ''}
   </p>
@@ -113,3 +115,20 @@ const zoom = await zoomSource(product.image);
     </div>
   </div>
 </li>
+
+<style>
+  /* The product's name opens its own page; the card keeps its buttons (photo, quote). */
+  .card-link {
+    border-radius: 0.25rem;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .card-link:hover {
+    color: var(--color-brand-600);
+    text-decoration-line: underline;
+  }
+  .card-link:focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+</style>
