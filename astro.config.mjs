@@ -44,7 +44,11 @@ export default defineConfig({
     sitemap({
       serialize(item) {
         const path = new URL(item.url).pathname.replace(/\/$/, '') || '/';
-        const pair = PAGE_PAIRS.find(([es, en]) => es === path || en === path);
+        // A product's page has the same slug in both languages: /nezka/x and /en/nezka/x.
+        const product = path.match(/^(?:\/en)?\/nezka\/([^/]+)$/);
+        const pair = product
+          ? [`/nezka/${product[1]}`, `/en/nezka/${product[1]}`]
+          : PAGE_PAIRS.find(([es, en]) => es === path || en === path);
         if (!pair) return item;
         const [es, en] = pair.map((p) => SITE + (p === '/' ? '/' : p));
         item.links = [
