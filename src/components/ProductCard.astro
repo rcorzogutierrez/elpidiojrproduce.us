@@ -1,7 +1,6 @@
 ---
-import { Image, getImage, inferRemoteSize } from 'astro:assets';
-import { Boxes, Package, ZoomIn } from '@lucide/astro';
-import { ZOOM_MIN } from '../photo-zoom';
+import { Image } from 'astro:assets';
+import { Boxes, Package } from '@lucide/astro';
 import { pagePath, type Product } from '../products';
 import { formatPrice, refKey } from '../live';
 import { trimmedPhoto } from '../live-photos';
@@ -38,22 +37,10 @@ const fit = (w: number, h: number) => ({
 });
 const imageClass =
   'size-full min-h-0 object-contain transition-[scale] duration-300 ease-(--ease-out-expo) group-hover:scale-105 motion-reduce:transition-none';
-// Photos sharp enough to enlarge (longest side >= ZOOM_MIN) open big in PhotoZoom.astro.
-async function zoomSource(image: Product['image']): Promise<string | undefined> {
-  if (!image) return undefined;
-  if (typeof image === 'string') {
-    const size = await inferRemoteSize(image).catch(() => undefined);
-    return size && Math.max(size.width, size.height) >= ZOOM_MIN ? image : undefined;
-  }
-  if (Math.max(image.width, image.height) < ZOOM_MIN) return undefined;
-  const big = await getImage({ src: image, width: Math.min(image.width, 800), format: 'webp' });
-  return big.src;
-}
-const zoom = await zoomSource(product.image);
 ---
 
 <li
-  class="product group flex flex-col rounded-2xl border border-line bg-white p-2.5 hover:-translate-y-1 hover:shadow-[0_18px_30px_-18px_rgb(92_8_11/0.45)]"
+  class="product group relative flex flex-col rounded-2xl border border-line bg-white p-2.5 hover:-translate-y-1 hover:border-brand-600 hover:shadow-[0_18px_30px_-18px_rgb(92_8_11/0.45)]"
   data-reveal
   style={`--d:${index % 4}`}
   data-category={product.category}
@@ -67,20 +54,7 @@ const zoom = await zoomSource(product.image);
 >
   <div class="flex h-26 w-full items-center justify-center overflow-hidden bg-white p-1 sm:aspect-4/3 sm:h-auto sm:max-h-36">
     {
-      zoom ? (
-        <button type="button" class="zoom-btn" data-zoom={zoom} aria-haspopup="dialog" aria-label={m.catalog.zoom(name)}>
-          {typeof product.image === 'string' ? (
-            trimmed ? (
-          <Image src={trimmed} alt={alt} {...fit(trimmed.width, trimmed.height)} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
-        ) : (
-          <Image src={product.image} inferSize alt={alt} width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
-        )
-          ) : (
-        product.image && <Image src={product.image} alt={alt} width={BOX} height={BOX} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
-          )}
-          <ZoomIn aria-hidden="true" class="zoom-badge" />
-        </button>
-      ) : typeof product.image === 'string' ? (
+      typeof product.image === 'string' ? (
         trimmed ? (
           <Image src={trimmed} alt={alt} {...fit(trimmed.width, trimmed.height)} fit="contain" background="#ffffff" densities={[1, 2]} format="webp" loading="lazy" class={imageClass} />
         ) : (
@@ -117,18 +91,34 @@ const zoom = await zoomSource(product.image);
 </li>
 
 <style>
-  /* The product's name opens its own page; the card keeps its buttons (photo, quote). */
-  .card-link {
-    border-radius: 0.25rem;
+  /* Like an online store: the whole card opens the product's page. The name is the link and
+     stretches over the card; only the quote controls (.q-ctl, QuoteBuilder) sit above it. */
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+  .product:has(.card-link) {
+    cursor: pointer;
+  }
+  .product:hover .card-link {
+    color: var(--color-brand-600);
+    text-decoration-line: underline;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
   }
-  .card-link:hover {
-    color: var(--color-brand-600);
-    text-decoration-line: underline;
-  }
   .card-link:focus-visible {
+    outline: none;
+  }
+  .product:has(.card-link:focus-visible) {
     outline: 3px solid var(--color-brand-600);
     outline-offset: 2px;
+  }
+  .product :global(.q-ctl) {
+    position: relative;
+    z-index: 2;
+    cursor: auto;
   }
 </style>
