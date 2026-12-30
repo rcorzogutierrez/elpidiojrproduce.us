@@ -17,9 +17,11 @@ interface Props {
   paths?: { es: string; en: string };
   /** Share picture for this page (a product's photo); the site's own card otherwise. */
   image?: { url: string; width: number; height: number };
+  /** Picture the page paints first, as a CSS background (the gold hero's swirls): asked for at once. */
+  lcpImage?: string;
 }
 
-const { lang, route, title, description, structuredData: pageData = [], paths = routes[route], image } = Astro.props;
+const { lang, route, title, description, structuredData: pageData = [], paths = routes[route], image, lcpImage } = Astro.props;
 const m = t(lang);
 const site = Astro.site!;
 const url = (path: string) => new URL(path, site).href;
@@ -70,6 +72,7 @@ const structuredData = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <Font cssVariable="--font-figtree" preload />
+    {lcpImage && <link rel="preload" as="image" href={lcpImage} fetchpriority="high" />}
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -144,14 +147,13 @@ const structuredData = {
         document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
       }
     </script>
-    <script>
-      import { track } from '../analytics';
-
-      // WhatsApp, phone and email links anywhere on the page, with where they were clicked.
+    <script is:inline>
+      // WhatsApp, phone and email links anywhere on the page, with where they were clicked. Inline
+      // (no module import) so it is not one more file in the chain before the page is ready.
       document.addEventListener('click', (event) => {
-        const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
-        if (!link) return;
-        const href = link.getAttribute('href') ?? '';
+        const link = event.target.closest && event.target.closest('a[href]');
+        if (!link || typeof window.gtag !== 'function') return;
+        const href = link.getAttribute('href') || '';
         const name = href.startsWith('https://wa.me/')
           ? 'whatsapp_click'
           : href.startsWith('tel:')
@@ -160,8 +162,9 @@ const structuredData = {
               ? 'email_click'
               : '';
         if (!name) return;
-        const place = link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : (link.closest('[id]')?.id ?? 'page');
-        track(name, { link_location: place, link_url: href, page_path: location.pathname });
+        const box = link.closest('[id]');
+        const place = link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : box ? box.id : 'page';
+        window.gtag('event', name, { link_location: place, link_url: href, page_path: location.pathname });
       });
     </script>
   </body>
