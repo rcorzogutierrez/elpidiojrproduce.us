@@ -310,27 +310,29 @@ const mainThumb = await thumbOf(product.image);
           </button>
         </p>
 
-        {
-          about && (
-            <>
-              <h2 class="mt-8 text-xl font-extrabold text-brand-600">{d.aboutTitle}</h2>
-              <p class="mt-2 max-w-[60ch] leading-relaxed">{about}</p>
-            </>
-          )
-        }
-        {
-          (page.ingredients || allergens.length > 0) && (
-            <>
-              <h2 class="mt-7 text-xl font-extrabold text-brand-600">{d.ingredientsTitle}</h2>
-              {page.ingredients && (
-                <p class="mt-2 max-w-[60ch] leading-relaxed whitespace-pre-line">
-                  <b>{d.ingredients}</b> {page.ingredients}
-                </p>
-              )}
-              {allergens.length > 0 && <p class="mt-3 font-bold">{d.contains(allergens.join(', '))}</p>}
-            </>
-          )
-        }
+        {/* Description, ingredients and allergens: built in, and brought up to date in the browser
+            from what the app published (script below), so a change shows without a new build. */}
+        <div
+          id="pdp-info"
+          data-ref={refKey(product.ref)}
+          data-lang={lang}
+          data-published={showcase?.publishedAt ?? ''}
+          data-allergens={JSON.stringify(d.allergens)}
+          data-contains={d.contains('{list}')}>
+          <div data-about hidden={!about}>
+            <h2 class="mt-8 text-xl font-extrabold text-brand-600">{d.aboutTitle}</h2>
+            <p class="mt-2 max-w-[60ch] leading-relaxed" data-about-text>{about}</p>
+          </div>
+          <div data-label hidden={!(page.ingredients || allergens.length > 0)}>
+            <h2 class="mt-7 text-xl font-extrabold text-brand-600">{d.ingredientsTitle}</h2>
+            <p class="mt-2 max-w-[60ch] leading-relaxed whitespace-pre-line" data-ingredients hidden={!page.ingredients}>
+              <b>{d.ingredients}</b> <span data-ingredients-text>{page.ingredients}</span>
+            </p>
+            <p class="mt-3 font-bold" data-contains-text hidden={allergens.length === 0}>
+              {allergens.length > 0 ? d.contains(allergens.join(', ')) : ''}
+            </p>
+          </div>
+        </div>
       </div>
     </article>
 
@@ -489,6 +491,44 @@ const mainThumb = await thumbOf(product.image);
 </style>
 
 <script>
+  import { ALLERGENS, fetchShowcase, refKey } from '../live';
+
+  // Brings the description, ingredients and allergens up to date with what the app published
+  // last, so they show as soon as Rafa publishes (the page itself is rebuilt once a day).
+  async function refreshInfo(): Promise<void> {
+    const box = document.getElementById('pdp-info');
+    if (!box?.dataset.ref) return;
+    const live = await fetchShowcase();
+    if (!live || live.publishedAt === box.dataset.published) return;
+    const item = live.items.find((i) => refKey(i.ref) === box.dataset.ref);
+    if (!item) return;
+    const q = <T extends HTMLElement>(sel: string) => box.querySelector<T>(sel);
+    const about = (box.dataset.lang === 'en' ? item.descriptionEn : item.descriptionEs) ?? '';
+    const aboutBox = q('[data-about]');
+    const aboutText = q('[data-about-text]');
+    if (aboutBox && aboutText) {
+      aboutText.textContent = about;
+      aboutBox.hidden = !about;
+    }
+    const labels = JSON.parse(box.dataset.allergens ?? '{}') as Record<string, string>;
+    const allergens = ALLERGENS.filter((a) => item.allergens?.includes(a)).map((a) => labels[a] ?? a);
+    const ingredients = item.ingredients ?? '';
+    const ing = q('[data-ingredients]');
+    const ingText = q('[data-ingredients-text]');
+    const contains = q('[data-contains-text]');
+    if (ing && ingText) {
+      ingText.textContent = ingredients;
+      ing.hidden = !ingredients;
+    }
+    if (contains) {
+      contains.textContent = allergens.length ? (box.dataset.contains ?? '').replace('{list}', allergens.join(', ')) : '';
+      contains.hidden = !allergens.length;
+    }
+    const label = q('[data-label]');
+    if (label) label.hidden = !ingredients && !allergens.length;
+  }
+  void refreshInfo();
+
   // Thumbnails: show that photo big; the zoom follows the photo shown.
   const frame = document.querySelector<HTMLButtonElement>('.pdp-zoom');
   const thumbs = [...document.querySelectorAll<HTMLButtonElement>('.pdp-thumb')];
