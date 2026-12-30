@@ -23,6 +23,7 @@ const labels = {
   more: q.more('{n}'),
   boxesOf: q.boxesOf('{n}'),
   boxes: q.boxes,
+  box: q.box,
   buyBy: q.buyBy('{n}'),
   unitBoxes: q.unitBoxes,
   unitPallets: q.unitPallets,
@@ -272,7 +273,7 @@ const labels = {
     function stepper(name: string, n: number, cls: string, pallets = false): string {
       return `<div class="q-step ${cls}">
         <button type="button" class="q-less" data-q="less" aria-label="${esc(fill(pallets ? L.lessPallet : L.less, name))}">−</button>
-        <input class="q-input" data-q="input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${n}" aria-label="${esc(fill(pallets ? L.palletsOf : L.boxesOf, name))}">
+        <span class="q-num"><input class="q-input" data-q="input" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${n}" aria-label="${esc(fill(pallets ? L.palletsOf : L.boxesOf, name))}"><span class="q-per" aria-hidden="true"></span></span>
         <button type="button" class="q-more" data-q="more" aria-label="${esc(fill(pallets ? L.morePallet : L.more, name))}">+</button>
         <span class="q-unit" aria-hidden="true">${esc(pallets ? L.pallets : L.boxes)}</span>
       </div>`;
@@ -306,7 +307,7 @@ const labels = {
         if (document.activeElement !== input) input.value = String(n);
       } else if (n > 0) {
         ctl.dataset.unit = unit;
-        ctl.innerHTML = `${per ? unitSwitch(name, pallets) : ''}${stepper(name, n, '', pallets)}${per ? '<p class="q-eq" aria-live="polite"></p>' : ''}`;
+        ctl.innerHTML = `${per ? unitSwitch(name, pallets) : ''}${stepper(name, n, '', pallets)}${per ? '<p class="q-eq sr-only" aria-live="polite"></p>' : ''}`;
       } else if (!ctl.querySelector('.q-add')) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -318,6 +319,8 @@ const labels = {
       }
       const eq = ctl.querySelector<HTMLElement>('.q-eq');
       if (eq) eq.textContent = n > 0 && pallets ? palletsText(n, per) : '';
+      const per2 = ctl.querySelector<HTMLElement>('.q-per');
+      if (per2) per2.textContent = n > 0 && pallets ? `= ${n * per} ${L.boxes}` : n === 1 ? L.box : L.boxes;
       if (focus === 'input') ctl.querySelector<HTMLInputElement>('.q-input')?.select();
       if (focus === 'unit') ctl.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
       if (focus === 'add') ctl.querySelector<HTMLElement>('.q-add')?.focus();
@@ -890,6 +893,91 @@ const labels = {
     }
   }
 
+
+  /* ---- Card counter, one joined control (proposal 29 dic 2026) ---- */
+  .q-num { display: contents; }
+  .q-per { display: none; }
+  .q-ctl .q-step {
+    gap: 0;
+    position: relative;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    background: white;
+    overflow: hidden;
+  }
+  /* The outline is drawn on top, so the − and + keep the whole 44 px. */
+  .q-ctl .q-step::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.5px var(--color-brand-600);
+    pointer-events: none;
+  }
+  .q-ctl .q-step button {
+    height: 100%;
+    width: 2.75rem;
+    border: 0;
+    border-radius: 0;
+    font-size: 1.25rem;
+  }
+  .q-ctl .q-step button:focus-visible { outline-offset: -5px; outline-width: 2px; }
+  .q-ctl .q-step .q-more:focus-visible { outline-color: white; }
+  .q-ctl .q-less { border-right: 1px solid var(--color-brand-100); }
+  .q-ctl .q-num {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .q-ctl .q-num:has(input:focus-visible) { background: var(--color-brand-50); box-shadow: inset 0 -3px 0 var(--color-brand-600); }
+  .q-ctl .q-step input {
+    flex: none;
+    width: 100%;
+    height: 1.375rem;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 1.0625rem;
+    line-height: 1;
+  }
+  .q-ctl .q-step input:focus-visible { outline: none; }
+  .q-ctl .q-step input::selection { background: var(--color-brand-100); color: var(--color-ink); }
+  .q-ctl .q-per {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--color-ink-muted);
+  }
+  .q-ctl .q-unit, .q-ctl .q-eq { display: none !important; }
+  .q-ctl .q-seg { gap: 0; padding: 0; background: var(--color-brand-50); border-radius: 0.75rem; margin-bottom: 0.375rem; }
+  .q-ctl .q-seg button { background: none; color: var(--color-ink-muted); font-weight: 600; border-radius: 0.75rem; }
+  .q-ctl .q-seg button[aria-pressed='true'] { background: white; color: var(--color-brand-700); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--color-brand-600); }
+  @media (min-width: 40rem) {
+    .q-add { height: 2.25rem; }
+    .q-ctl .q-step { height: 2.25rem; }
+    .q-ctl .q-step button { width: 2rem; height: 100%; }
+    .q-ctl .q-step input { width: 100%; height: 1.125rem; font-size: 0.9375rem; }
+    .q-ctl .q-per { font-size: 0.625rem; }
+    .q-ctl .q-seg { padding: 0; }
+    .q-ctl .q-seg button { height: 1.75rem; border-radius: 0.625rem; }
+    #catalog[data-view='list'] .q-ctl .q-seg button { height: 2.25rem; }
+  }
+  @media (min-width: 40rem) and (pointer: coarse) {
+    .q-add,
+    .q-ctl .q-step { height: 2.75rem; }
+    .q-ctl .q-step button { width: 2.75rem; }
+    .q-ctl .q-seg button { height: 2.75rem; }
+  }
   /* ---- Bar ---- */
   body.has-quote {
     padding-bottom: 5rem;
