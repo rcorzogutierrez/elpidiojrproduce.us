@@ -897,11 +897,20 @@ const labels = {
   .q-per { display: none; }
   .q-ctl .q-step {
     gap: 0;
+    position: relative;
     height: 2.75rem;
-    border: 1.5px solid var(--color-brand-600);
     border-radius: 0.75rem;
     background: white;
     overflow: hidden;
+  }
+  /* The outline is drawn on top, so the − and + keep the whole 44 px. */
+  .q-ctl .q-step::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.5px var(--color-brand-600);
+    pointer-events: none;
   }
   .q-ctl .q-step button {
     height: 100%;
@@ -952,14 +961,17 @@ const labels = {
   .q-ctl .q-seg button { background: none; color: var(--color-ink-muted); font-weight: 600; border-radius: 0.75rem; }
   .q-ctl .q-seg button[aria-pressed='true'] { background: white; color: var(--color-brand-700); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--color-brand-600); }
   @media (min-width: 40rem) {
+    .q-add { height: 2.25rem; }
     .q-ctl .q-step { height: 2.25rem; }
     .q-ctl .q-step button { width: 2rem; height: 100%; }
     .q-ctl .q-step input { width: 100%; height: 1.125rem; font-size: 0.9375rem; }
     .q-ctl .q-per { font-size: 0.625rem; }
     .q-ctl .q-seg { padding: 0; }
     .q-ctl .q-seg button { height: 1.75rem; border-radius: 0.625rem; }
+    #catalog[data-view='list'] .q-ctl .q-seg button { height: 2.25rem; }
   }
   @media (min-width: 40rem) and (pointer: coarse) {
+    .q-add,
     .q-ctl .q-step { height: 2.75rem; }
     .q-ctl .q-step button { width: 2.75rem; }
     .q-ctl .q-seg button { height: 2.75rem; }
