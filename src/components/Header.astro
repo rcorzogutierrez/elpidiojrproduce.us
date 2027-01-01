@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { Languages, Menu, MessageCircle } from '@lucide/astro';
+import { ClipboardList, Languages, Menu, MessageCircle } from '@lucide/astro';
 import logo from '../assets/brand/logo-cutout.png';
 import { business, routes, t, type Lang, type RouteKey } from '../i18n';
 
@@ -39,7 +39,9 @@ const links = [
       />
     </a>
 
-    <nav class="site-nav ms-auto" aria-label={m.nav.label}>
+    <a href={routes.nezka[lang]} class="header-quote btn btn-gold ms-auto">{m.nav.quoteShort}</a>
+
+    <nav class="site-nav" aria-label={m.nav.label}>
       <button
         class="menu-button inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 font-bold"
         type="button"
@@ -71,6 +73,12 @@ const links = [
           >
             <Languages aria-hidden="true" class="size-4" />
             <span>{m.nav.otherLangShort}</span>
+          </a>
+        </li>
+        <li class="menu-cta quote-item">
+          <a href={routes.nezka[lang]} class="btn btn-gold">
+            <ClipboardList aria-hidden="true" />
+            <span>{m.nav.quote}</span>
           </a>
         </li>
         <li class="menu-cta">
@@ -151,6 +159,15 @@ const links = [
     anchor-name: --menu-button;
   }
 
+  /* Narrow layout: the Nezka quote stays in sight next to the menu button, not inside the menu. */
+  .header-quote {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+  }
+  .site-header:not(.is-wide) .quote-item {
+    display: none;
+  }
+
   /* Narrow layout: the list is a popover under the menu button. */
   .site-menu[popover] {
     position: fixed;
@@ -174,8 +191,13 @@ const links = [
 
   /* Wide layout: the same list sits inline in the header. */
   .site-header.is-wide {
-    .menu-button {
+    .menu-button,
+    .header-quote {
       display: none;
+    }
+
+    .site-nav {
+      margin-inline-start: auto;
     }
 
     .site-menu {
@@ -197,6 +219,10 @@ const links = [
 
     .menu-cta {
       margin-inline-start: 0.5rem;
+    }
+
+    .quote-item {
+      margin-inline-start: 1rem;
     }
 
     .menu-cta .btn {
