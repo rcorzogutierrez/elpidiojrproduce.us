@@ -70,9 +70,10 @@ const es = {
     quoteShort: 'Cotizar',
   },
   home: {
-    title: 'Mayoristas de frutas, vegetales y víveres en Miami | Elpidio Jr. Produce Co.',
-    description:
-      'Mayoristas de frutas, vegetales y víveres en Miami desde 2003, con entrega en todo Miami-Dade: lechugas, cilantro, hierbas, vegetales, viandas y frutas para bodegas, mercados y restaurantes. Llame al 305-324-5556.',
+    title: 'Frutas, vegetales y víveres Nezka al por mayor en Miami | Elpidio Jr. Produce Co.',
+    /** Under the title in Google (~150 characters); n = Nezka products on sale. */
+    description: (n: number) =>
+      `Mayoristas de produce y víveres Nezka en Miami desde 2003. Lechugas, hierbas, vegetales y frutas, y ${n} productos Nezka: cotice en línea. 305-324-5556.`,
     h1: ['Mayoristas de frutas,', 'vegetales y víveres', 'en Miami'],
     motto: ['Calidad y confianza desde 2003.', 'Entregamos en todo Miami-Dade.'],
     whatsapp: 'WhatsApp',
@@ -90,6 +91,8 @@ const es = {
       'Entregamos en todo Miami-Dade',
       'Cotizaciones por WhatsApp',
     ],
+    /** The two catalogs, as named in the structured data for Google. */
+    catalogs: { produce: 'Produce fresco al por mayor', nezka: 'Víveres Nezka al por mayor' },
     /** Link under the hero buttons, to the Nezka quote. */
     nezkaHint: '¿Víveres Nezka? Cotice en línea',
     nezka: {
@@ -361,9 +364,9 @@ const en: typeof es = {
     quoteShort: 'Quote',
   },
   home: {
-    title: 'Wholesale Fruits, Vegetables & Groceries in Miami | Elpidio Jr. Produce Co.',
-    description:
-      'Wholesale fruits, vegetables and groceries in Miami since 2003, delivering to all of Miami-Dade: lettuce, cilantro, herbs, vegetables, roots and fruits for bodegas, markets and restaurants. Call 305-324-5556.',
+    title: 'Wholesale Produce & Nezka Groceries in Miami | Elpidio Jr. Produce Co.',
+    description: (n: number) =>
+      `Miami wholesale produce and Nezka groceries since 2003. Lettuce, herbs, vegetables and fruit, plus ${n} Nezka products: get a quote online. 305-324-5556.`,
     h1: ['Wholesale fruits,', 'vegetables & groceries', 'in Miami'],
     motto: ['Trust & quality since 2003.', 'Delivering to all of Miami-Dade.'],
     whatsapp: 'WhatsApp',
@@ -381,6 +384,7 @@ const en: typeof es = {
       'Delivering to all of Miami-Dade',
       'Quotes on WhatsApp',
     ],
+    catalogs: { produce: 'Wholesale fresh produce', nezka: 'Wholesale Nezka groceries' },
     nezkaHint: 'Nezka groceries? Get a quote online',
     nezka: {
       eyebrow: 'Our brand',

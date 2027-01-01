@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { business, routes, t, type Lang, type RouteKey } from '../i18n';
 import { GA_ID } from '../analytics';
+import { products } from '../products';
 
 interface Props {
   lang: Lang;
@@ -35,7 +36,7 @@ const structuredData = {
   '@type': ['WholesaleStore', 'LocalBusiness'],
   '@id': `${business.url}/#business`,
   name: business.name,
-  description: m.home.description,
+  description: m.home.description(products.length),
   url: business.url,
   logo: ogImage,
   image: ogImage,
@@ -54,6 +55,15 @@ const structuredData = {
   foundingDate: String(business.founded),
   slogan: m.home.motto.join(' '),
   areaServed: { '@type': 'AdministrativeArea', name: 'Miami-Dade County, Florida' },
+  // What the business sells, each with its own page: the fresh produce and the Nezka groceries.
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: business.name,
+    itemListElement: [
+      { '@type': 'OfferCatalog', name: m.home.catalogs.produce, url: url(routes.products[lang]) },
+      { '@type': 'OfferCatalog', name: m.home.catalogs.nezka, url: url(routes.nezka[lang]) },
+    ],
+  },
   contactPoint: [
     {
       '@type': 'ContactPoint',

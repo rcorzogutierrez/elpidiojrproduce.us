@@ -13,7 +13,8 @@ import mango from '../assets/hero/coconut-milk-drink-mango.webp';
 import coco from '../assets/hero/nezka-agua-de-coco-330ml.webp';
 import creamer from '../assets/hero/nezka-evaporated-creamer-12oz.webp';
 import mayo from '../assets/hero/mayonesa-tradicional-nezka.webp';
-import { products } from '../products';
+import { pagePath, products } from '../products';
+import { refKey } from '../live';
 import { routes, t, type Lang } from '../i18n';
 
 interface Props {
@@ -24,17 +25,31 @@ const { lang } = Astro.props;
 const n = t(lang).home.nezka;
 const [before, brand, after] = n.title;
 
-// Back row first, front row last. h = height in px on wide screens, x/b = place on the shelf.
-const items = [
-  { src: gelatinas, h: 150, x: 2, b: 40, r: -6 },
-  { src: sugar, h: 170, x: 24, b: 44, r: -2 },
-  { src: original, h: 160, x: 50, b: 46, r: 3 },
-  { src: seasoning, h: 150, x: 73, b: 40, r: 6 },
-  { src: mango, h: 190, x: -2, b: 6, r: -4 },
-  { src: coco, h: 205, x: 20, b: 4, r: -1 },
-  { src: creamer, h: 235, x: 41, b: 2, r: 0 },
-  { src: mayo, h: 210, x: 66, b: 5, r: 4 },
+// Back row first, front row last. h = height in px on wide screens, x/b = place on the shelf,
+// ref = the product it shows, so the photo links to that product's page.
+const shelf = [
+  { src: gelatinas, ref: '109', h: 150, x: 2, b: 40, r: -6 },
+  { src: sugar, ref: '108', h: 170, x: 24, b: 44, r: -2 },
+  { src: original, ref: '73', h: 160, x: 50, b: 46, r: 3 },
+  { src: seasoning, ref: '17', h: 150, x: 73, b: 40, r: 6 },
+  { src: mango, ref: '72', h: 190, x: -2, b: 6, r: -4 },
+  { src: coco, ref: '93', h: 205, x: 20, b: 4, r: -1 },
+  { src: creamer, ref: '08', h: 235, x: 41, b: 2, r: 0 },
+  { src: mayo, ref: '64', h: 210, x: 66, b: 5, r: 4 },
 ];
+const byRef = new Map(products.map((p) => [refKey(p.ref), p]));
+const items = shelf.map((x) => {
+  const p = byRef.get(refKey(x.ref));
+  // Width on wide screens; tablets show the photo at 72 % and phones at 50 % (see the styles).
+  const w = Math.round((x.h * x.src.width) / x.src.height);
+  return {
+    ...x,
+    w,
+    href: p ? pagePath(p.slug, lang) : undefined,
+    // Same words as the product's card: "Nezka Agua de coco, lata 330 ml 11.15 fl oz (330 ml)".
+    alt: p ? [p.brand, p.name[lang], p.size].filter(Boolean).join(' ') : '',
+  };
+});
 ---
 
 <section id="nezka-home" class="nz py-14 text-white sm:py-20" aria-labelledby="nz-title">
@@ -74,21 +89,33 @@ const items = [
       </ul>
     </div>
 
-    <div class="nz-shelf" aria-hidden="true">
-      <span class="nz-glow"></span>
+    <div class="nz-shelf">
+      <span class="nz-glow" aria-hidden="true"></span>
       {
-        items.map((x, i) => (
-          <Image
-            src={x.src}
-            alt=""
-            height={x.h}
-            densities={[1, 2]}
-            loading="lazy"
-            decoding="async"
-            class="nz-item"
-            style={`--h:${x.h}px;--x:${x.x}%;--b:${x.b}%;--r:${x.r}deg;--i:${i};z-index:${i >= 4 ? (i === 6 ? 3 : 2) : 1}`}
-          />
-        ))
+        items.map((x, i) => {
+          const style = `--h:${x.h}px;--x:${x.x}%;--b:${x.b}%;--r:${x.r}deg;--i:${i};z-index:${i >= 4 ? (i === 6 ? 3 : 2) : 1}`;
+          const photo = (
+            <Image
+              src={x.src}
+              alt={x.alt}
+              width={x.w}
+              widths={[Math.round(x.w / 2), Math.round(x.w * 0.72), x.w, Math.round(x.w * 1.5), x.w * 2]}
+              sizes={`(max-width: 767px) ${Math.round(x.w / 2)}px, (max-width: 1023px) ${Math.round(x.w * 0.72)}px, ${x.w}px`}
+              loading="lazy"
+              decoding="async"
+              class="nz-photo"
+            />
+          );
+          return x.href ? (
+            <a href={x.href} class="nz-item" style={style}>
+              {photo}
+            </a>
+          ) : (
+            <span class="nz-item" style={style}>
+              {photo}
+            </span>
+          );
+        })
       }
     </div>
   </div>
@@ -183,9 +210,17 @@ const items = [
     left: var(--x);
     bottom: var(--b);
     height: var(--h);
-    width: auto;
     rotate: var(--r);
+    border-radius: 0.75rem;
     filter: drop-shadow(0 14px 12px rgb(0 0 0 / 0.45));
+  }
+  .nz-photo {
+    height: 100%;
+    width: auto;
+  }
+  a.nz-item:focus-visible {
+    outline: 3px solid var(--color-gold-300);
+    outline-offset: 4px;
   }
 
   /* Tablets: the shelf a bit smaller beside the text. */
@@ -214,6 +249,16 @@ const items = [
     }
     .nz-cta {
       width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    /* A photo lifts a little under the mouse: it opens that product. */
+    a.nz-item {
+      transition: scale 300ms var(--ease-out-expo);
+    }
+    a.nz-item:hover {
+      scale: 1.06;
     }
   }
 

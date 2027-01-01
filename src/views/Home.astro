@@ -9,6 +9,7 @@ import Wave from '../components/Wave.astro';
 import { produceStyle } from '../components/produce-style';
 import mascots from '../assets/brand/mascots-cutout.png';
 import { produce } from '../produce';
+import { products } from '../products';
 import { business, produceCategories, routes, t, type Lang } from '../i18n';
 
 interface Props {
@@ -28,7 +29,7 @@ const board = produceCategories.map((id) => ({
 const ribbon = produce.map((p) => p.name[lang]);
 ---
 
-<Base lcpImage="/swirls.svg" lang={lang} route="home" title={h.title} description={h.description}>
+<Base lcpImage="/swirls.svg" lang={lang} route="home" title={h.title} description={h.description(products.length)}>
   <section class="hero gold-field relative overflow-hidden" aria-labelledby="hero-title">
     <div class="wrap grid items-center gap-8 pt-12 sm:pt-16 md:grid-cols-[1.3fr_1fr] lg:pt-20">
       <div class="pb-4 md:pb-16">
