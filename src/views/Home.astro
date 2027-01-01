@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { ArrowRight, Check, Leaf, MessageCircle, Phone } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
+import DistributorBand from '../components/DistributorBand.astro';
 import HomeNezka from '../components/HomeNezka.astro';
 import Wave from '../components/Wave.astro';
 import { produceStyle } from '../components/produce-style';
@@ -161,6 +162,8 @@ const ribbon = produce.map((p) => p.name[lang]);
       </div>
     </div>
   </section>
+
+  <DistributorBand lang={lang} />
 
   <Contact lang={lang} />
 </Base>

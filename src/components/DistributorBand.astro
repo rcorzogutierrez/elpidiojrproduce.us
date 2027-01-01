@@ -1,0 +1,63 @@
+---
+/**
+ * Small band low on the home page for businesses that want to resell Nezka. Kept quiet on purpose:
+ * the home page speaks to stores that buy; this only points the few distributors to their page.
+ */
+import { ArrowRight, Handshake } from '@lucide/astro';
+import { routes, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const b = t(lang).home.distributor;
+---
+
+<aside aria-labelledby="dist-band-title" class="py-10 sm:py-14">
+  <div class="wrap">
+    <div class="dist-band" data-reveal>
+      <span class="dist-icon" aria-hidden="true"><Handshake class="size-6" /></span>
+      <div class="min-w-0 flex-1">
+        <h2 id="dist-band-title" class="text-xl font-extrabold text-brand-600 sm:text-2xl">{b.title}</h2>
+        <p class="mt-1 text-ink-muted">{b.text}</p>
+      </div>
+      <a href={routes.distributors[lang]} class="btn btn-outline dist-cta">
+        <span>{b.cta}</span>
+        <ArrowRight aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .dist-band {
+    display: flex;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 2px solid var(--color-line);
+    border-radius: 1.5rem;
+    background: white;
+  }
+  .dist-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    background: var(--color-brand-50);
+    color: var(--color-brand-600);
+  }
+  @media (max-width: 639px) {
+    .dist-band {
+      flex-wrap: wrap;
+      align-items: flex-start;
+      padding: 1.25rem;
+    }
+    .dist-cta {
+      width: 100%;
+    }
+  }
+</style>

@@ -10,6 +10,7 @@ const PAGE_PAIRS = [
   ['/', '/en'],
   ['/productos', '/en/products'],
   ['/nezka', '/en/nezka'],
+  ['/distribuidores', '/en/distributors'],
 ];
 
 export default defineConfig({
