@@ -64,6 +64,9 @@ const es = {
     contact: 'Contacto',
     otherLang: 'English',
     otherLangShort: 'EN',
+    /** Header button to the Nezka quote (short form on phones). */
+    quote: 'Cotizar Nezka',
+    quoteShort: 'Cotizar',
   },
   home: {
     title: 'Mayoristas de frutas, vegetales y víveres en Miami | Elpidio Jr. Produce Co.',
@@ -86,8 +89,18 @@ const es = {
       'Entregamos en todo Miami-Dade',
       'Cotizaciones por WhatsApp',
     ],
-    nezkaTitle: 'También víveres Nezka',
-    nezkaLink: 'Ver productos Nezka',
+    /** Link under the hero buttons, to the Nezka quote. */
+    nezkaHint: '¿Víveres Nezka? Cotice en línea',
+    nezka: {
+      eyebrow: 'Nuestra marca',
+      title: ['Víveres', 'Nezka', 'al por mayor. Cotice en línea.'],
+      lead: (n: number) =>
+        `${n} productos: bebidas de coco, condimentos, mayonesa, dulces y más. Arme su pedido por caja o por pallet y le respondemos con el precio.`,
+      stepsLabel: 'Cómo cotizar',
+      steps: ['Elija los productos', 'Cajas o pallets', 'Envíe y le llamamos'],
+      cta: 'Cotice Nezka en línea',
+      trust: ['Precios FOB Miami', 'Por caja o por pallet', 'Mayoristas desde 2003'],
+    },
   },
   contact: {
     title: 'Pida su cotización',
@@ -308,6 +321,8 @@ const en: typeof es = {
     contact: 'Contact',
     otherLang: 'Español',
     otherLangShort: 'ES',
+    quote: 'Nezka quote',
+    quoteShort: 'Quote',
   },
   home: {
     title: 'Wholesale Fruits, Vegetables & Groceries in Miami | Elpidio Jr. Produce Co.',
@@ -330,8 +345,17 @@ const en: typeof es = {
       'Delivering to all of Miami-Dade',
       'Quotes on WhatsApp',
     ],
-    nezkaTitle: 'Nezka groceries too',
-    nezkaLink: 'See Nezka products',
+    nezkaHint: 'Nezka groceries? Get a quote online',
+    nezka: {
+      eyebrow: 'Our brand',
+      title: ['', 'Nezka', 'groceries, wholesale. Get a quote online.'],
+      lead: (n: number) =>
+        `${n} products: coconut drinks, seasonings, mayonnaise, sweets and more. Build your order by the box or by the pallet and we reply with the price.`,
+      stepsLabel: 'How to get a quote',
+      steps: ['Pick the products', 'Boxes or pallets', 'Send it, we call you'],
+      cta: 'Get a Nezka quote online',
+      trust: ['FOB Miami prices', 'By the box or pallet', 'Wholesalers since 2003'],
+    },
   },
   contact: {
     title: 'Ask for a quote',

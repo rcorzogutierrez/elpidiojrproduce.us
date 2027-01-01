@@ -3,11 +3,11 @@ import { Image } from 'astro:assets';
 import { ArrowRight, Check, Leaf, MessageCircle, Phone } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
+import HomeNezka from '../components/HomeNezka.astro';
 import Wave from '../components/Wave.astro';
 import { produceStyle } from '../components/produce-style';
 import mascots from '../assets/brand/mascots-cutout.png';
 import { produce } from '../produce';
-import { featured as nezkaFeatured } from '../products';
 import { business, produceCategories, routes, t, type Lang } from '../i18n';
 
 interface Props {
@@ -53,6 +53,10 @@ const ribbon = produce.map((p) => p.name[lang]);
             <span>{`${h.call} ${business.phone}`}</span>
           </a>
         </div>
+        <a href={routes.nezka[lang]} class="hero-copy hero-nezka mt-4">
+          <span>{h.nezkaHint}</span>
+          <ArrowRight aria-hidden="true" class="size-4.5" />
+        </a>
       </div>
       <div class="hero-mascots relative mx-auto w-full max-w-[26rem] self-end md:max-w-[36rem]">
         <div class="mascot-parallax relative">
@@ -88,6 +92,8 @@ const ribbon = produce.map((p) => p.name[lang]);
       ))
     }
   </div>
+
+  <HomeNezka lang={lang} />
 
   <section aria-labelledby="board-title" class="py-16 sm:py-24">
     <div class="wrap">
@@ -136,11 +142,11 @@ const ribbon = produce.map((p) => p.name[lang]);
   </section>
 
   <section id={aboutId} aria-labelledby="about-title" class="bg-white py-16 sm:py-24">
-    <div class="wrap grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+    <div class="wrap">
       <div data-reveal>
         <h2 id="about-title" class="section-title">{h.aboutTitle}</h2>
         {h.about.map((p) => <p class="mt-4 max-w-[46ch] text-lg text-ink-muted">{p}</p>)}
-        <ul class="mt-8 grid gap-3">
+        <ul class="mt-8 grid gap-3 sm:grid-cols-2">
           {
             h.why.map((w, i) => (
               <li class="flex items-start gap-3 font-semibold" data-reveal="pop" style={`--d:${i + 3}`}>
@@ -152,31 +158,6 @@ const ribbon = produce.map((p) => p.name[lang]);
             ))
           }
         </ul>
-      </div>
-
-      <div class="rounded-[2rem] bg-gold-100 p-6 sm:p-8" data-reveal style="--d:2">
-        <h3 class="display text-2xl text-brand-600 sm:text-3xl">{h.nezkaTitle}</h3>
-        <ul class="mt-6 grid grid-cols-4 gap-3" aria-hidden="true">
-          {
-            nezkaFeatured.map((p, i) => (
-              <li class="nezka-item grid h-24 place-items-center sm:h-32" style={`--i:${i}`}>
-                <Image
-                  src={p.image}
-                  alt=""
-                  height={128}
-                  densities={[1, 2]}
-                  format="webp"
-                  loading="lazy"
-                  class="max-h-full w-auto max-w-full object-contain drop-shadow-md"
-                />
-              </li>
-            ))
-          }
-        </ul>
-        <a href={routes.nezka[lang]} class="btn btn-brand mt-6">
-          <span>{h.nezkaLink}</span>
-          <ArrowRight aria-hidden="true" />
-        </a>
       </div>
     </div>
   </section>
@@ -206,8 +187,19 @@ const ribbon = produce.map((p) => p.name[lang]);
     rotate: -8deg;
     scale: 1.08;
   }
-  .nezka-item:nth-child(even) {
-    margin-top: 0.75rem;
+  .hero-nezka {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-weight: 700;
+    color: var(--color-brand-600);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .hero-nezka:hover {
+    color: var(--color-brand-700);
   }
   .chip-item {
     transition-property: opacity, translate, scale, filter, background-color, color;
@@ -242,12 +234,6 @@ const ribbon = produce.map((p) => p.name[lang]);
     }
     .hero-mascots:hover .mascot-float {
       animation-duration: 1.2s;
-    }
-
-    /* The Nezka products float out of step with each other. */
-    .nezka-item {
-      animation: bob 5s ease-in-out infinite;
-      animation-delay: calc(var(--i) * -1.2s);
     }
 
     /* While scrolling, the mascots drift up faster than the page. */

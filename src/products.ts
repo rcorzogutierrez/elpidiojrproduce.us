@@ -126,11 +126,3 @@ function merge(list: Omit<Product, "slug">[], live: Showcase | null): Omit<Produ
 
 /** The Nezka products on sale now. */
 export const products: Product[] = withSlugs(merge(own, showcase));
-
-/** Products shown on the home page (those still on sale). */
-export const featuredRefs = ["02", "26", "70", "11"];
-const onSale = new Set(products.map((p) => refKey(p.ref)));
-// These keep the site's own cut-out photos, which sit on the gold panel without a white box.
-export const featured = featuredRefs.flatMap((ref) =>
-  own.filter((p) => refKey(p.ref) === refKey(ref) && onSale.has(refKey(ref))),
-);

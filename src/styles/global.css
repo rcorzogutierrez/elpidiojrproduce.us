@@ -133,6 +133,11 @@
     @apply bg-brand-600 text-white hover:bg-brand-700;
     box-shadow: 0 6px 16px -6px rgb(30 63 158 / 0.6);
   }
+  /* The Nezka quote: gold, the site's main call to order online. */
+  .btn-gold {
+    @apply bg-gold-400 text-night hover:bg-gold-300;
+    box-shadow: 0 6px 16px -6px rgb(120 80 0 / 0.55);
+  }
   .btn-light {
     @apply bg-white text-accent-600 hover:bg-gold-100;
     box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.35);
