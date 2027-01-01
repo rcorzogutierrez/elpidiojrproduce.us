@@ -1,0 +1,142 @@
+---
+/**
+ * Page for businesses that want to distribute Nezka in their area: what we offer in four short
+ * points and the request form, which reaches the CRM like the contact form (interest "Distribuidor Nezka").
+ */
+import { Image } from 'astro:assets';
+import { ArrowDown, Boxes, Handshake, MapPin, Megaphone, TrendingUp } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import ContactForm from '../components/ContactForm.astro';
+import original from '../assets/hero/coconut-milk-drink-original.webp';
+import coco from '../assets/hero/nezka-agua-de-coco-330ml.webp';
+import creamer from '../assets/hero/nezka-evaporated-creamer-12oz.webp';
+import mayo from '../assets/hero/mayonesa-tradicional-nezka.webp';
+import { products } from '../products';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const m = t(lang).distributors;
+const [before, brand, after] = m.h1;
+const formId = lang === 'es' ? 'solicitud' : 'apply';
+const icons = [TrendingUp, MapPin, Boxes, Megaphone];
+const shelf = [
+  { src: coco, h: 200, x: 4, r: -4 },
+  { src: original, h: 190, x: 26, r: -1 },
+  { src: creamer, h: 225, x: 48, r: 2 },
+  { src: mayo, h: 200, x: 70, r: 5 },
+];
+---
+
+<Base lang={lang} route="distributors" title={m.title} description={m.description}>
+  <section class="dist-hero py-12 text-white sm:py-16" aria-labelledby="dist-title">
+    <div class="wrap grid items-center gap-6 md:grid-cols-[1.15fr_1fr] md:gap-12">
+      <div>
+        <p class="dist-eyebrow"><Handshake aria-hidden="true" class="size-4" />{m.eyebrow}</p>
+        <h1 id="dist-title" class="display mt-4 max-w-[14ch] text-[clamp(2.4rem,5vw,4rem)]">
+          {`${before} `}<span class="text-gold-300">{brand}</span>{` ${after}`}
+        </h1>
+        <p class="mt-4 max-w-[38ch] text-lg font-medium text-white/90 sm:text-xl">{m.lead(products.length)}</p>
+        <a href={`#${formId}`} class="btn btn-gold dist-hero-cta mt-7">
+          <span>{m.cta}</span>
+          <ArrowDown aria-hidden="true" />
+        </a>
+      </div>
+      <div class="dist-shelf" aria-hidden="true">
+        {
+          shelf.map((x) => (
+            <Image
+              src={x.src}
+              alt=""
+              height={x.h}
+              densities={[1, 2]}
+              class="dist-item"
+              style={`--h:${x.h}px;--x:${x.x}%;--r:${x.r}deg`}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16" aria-labelledby="dist-points">
+    <div class="wrap">
+      <h2 id="dist-points" class="sr-only">{m.pointsLabel}</h2>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          m.points.map((p, i) => {
+            const Icon = icons[i];
+            return (
+              <li class="rounded-3xl border-2 border-line bg-white p-5">
+                <span class="grid size-11 place-items-center rounded-full bg-brand-50 text-brand-600">
+                  <Icon aria-hidden="true" class="size-5.5" />
+                </span>
+                <h3 class="mt-3 text-lg font-extrabold text-brand-600">{p.title}</h3>
+                <p class="mt-1 text-ink-muted">{p.text}</p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id={formId} class="scroll-mt-24 pb-16 sm:pb-24">
+    <div class="wrap max-w-3xl">
+      <ContactForm lang={lang} variant="distributor" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .dist-hero {
+    background-color: var(--color-night);
+    background-image: radial-gradient(60% 70% at 80% 55%, rgb(30 63 158 / 0.9), transparent 70%);
+  }
+  .dist-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    background: var(--color-gold-400);
+    color: var(--color-night);
+    font-size: 0.875rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .dist-hero-cta {
+    min-height: 3.25rem;
+    padding-inline: 1.5rem;
+    font-size: 1.1rem;
+  }
+  .dist-shelf {
+    position: relative;
+    height: 280px;
+  }
+  .dist-item {
+    position: absolute;
+    left: var(--x);
+    bottom: 8%;
+    height: var(--h);
+    width: auto;
+    rotate: var(--r);
+    filter: drop-shadow(0 14px 12px rgb(0 0 0 / 0.45));
+  }
+  @media (max-width: 767px) {
+    .dist-shelf {
+      order: -1;
+      height: 130px;
+    }
+    .dist-item {
+      height: calc(var(--h) * 0.55);
+    }
+    .dist-hero-cta {
+      width: 100%;
+    }
+  }
+</style>

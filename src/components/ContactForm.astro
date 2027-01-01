@@ -4,33 +4,50 @@ import { messages, t, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
+  /** `distributor`: the form of the distributors page (area it covers, fixed interest for the CRM). */
+  variant?: 'contact' | 'distributor';
 }
 
-const { lang } = Astro.props;
+const { lang, variant = 'contact' } = Astro.props;
 const f = t(lang).contact.form;
+const d = t(lang).distributors.form;
+const isDist = variant === 'distributor';
+/** What the CRM shows as "Le interesa" for distributor requests (in Spanish, like the rest). */
+const DISTRIBUTOR_INTEREST = 'Distribuidor Nezka';
+const errors = isDist ? { ...f.errors, zone: d.zoneError } : f.errors;
 // The CRM is in Spanish, so the interest arrives in Spanish whatever the page language.
 const interestValues = messages.es.contact.form.interests;
 
 /** Address of the Firebase Function that forwards the form to the CRM (functions/). Without it the form is not shown. */
 const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
-const id = `cf-${lang}`;
+const id = `cf-${variant}-${lang}`;
+const title = isDist ? d.title : f.title;
+const lead = isDist ? d.lead : f.lead;
+const send = isDist ? d.send : f.send;
+const sentText = isDist ? d.sent : f.sent;
+/** The distributors page has no section title above the form. */
+const Heading = isDist ? 'h2' : 'h3';
 ---
 
 {
   endpoint && (
-    <div class="rounded-[2rem] bg-paper p-6 text-ink shadow-2xl shadow-black/30 sm:p-10" data-reveal>
-      <h3 class="display text-3xl text-brand-600 sm:text-4xl">{f.title}</h3>
-      <p class="mt-2 text-lg text-ink-muted">{f.lead}</p>
+    <div
+      class:list={['rounded-[2rem] bg-paper p-6 text-ink sm:p-10', isDist ? 'border-2 border-line' : 'shadow-2xl shadow-black/30']}
+      data-reveal>
+      <Heading class="display text-3xl text-brand-600 sm:text-4xl">{title}</Heading>
+      <p class="mt-2 text-lg text-ink-muted">{lead}</p>
+      {isDist && <p class="mt-1 text-sm text-ink-muted"><span class="star" aria-hidden="true">*</span> {d.requiredNote}</p>}
 
       <form
         class="contact-form mt-6 grid gap-5 sm:grid-cols-2"
         data-endpoint={endpoint}
-        data-errors={JSON.stringify(f.errors)}
+        data-errors={JSON.stringify(errors)}
         data-sending={f.sending}
         novalidate>
         <div class="field">
           <label for={`${id}-name`}>
-            {f.name} <span class="req">({f.required})</span>
+            {f.name}{' '}
+            {isDist ? <span class="star">*</span> : <span class="req">({f.required})</span>}
           </label>
           <input id={`${id}-name`} name="name" required minlength="2" maxlength="120" autocomplete="name" />
           <p class="err" id={`${id}-name-err`} data-for="name" />
@@ -65,19 +82,51 @@ const id = `cf-${lang}`;
           <p class="err" data-for="email" />
         </div>
         <p id={`${id}-contact-hint`} class="contact-hint -mt-2 text-sm text-ink-muted sm:col-span-2">
+          {isDist && <span class="star" aria-hidden="true">* </span>}
           {f.contactHint}
         </p>
+        {
+          isDist ? (
+            <>
+              <input type="hidden" name="interest" value={DISTRIBUTOR_INTEREST} />
+              <div class="field sm:col-span-2">
+                <label for={`${id}-zone`}>
+                  {d.zone} <span class="star">*</span>
+                </label>
+                <input
+                  id={`${id}-zone`}
+                  name="zone"
+                  required
+                  maxlength="200"
+                  autocomplete="address-level2"
+                  aria-describedby={`${id}-zone-hint`}
+                />
+                <p id={`${id}-zone-hint`} class="text-sm text-ink-muted">
+                  {d.zoneHint}
+                </p>
+                <p class="err" data-for="zone" />
+              </div>
+            </>
+          ) : (
+            <div class="field sm:col-span-2">
+              <label for={`${id}-interest`}>{f.interest}</label>
+              <select id={`${id}-interest`} name="interest">
+                {f.interests.map((label, i) => (
+                  <option value={interestValues[i]}>{label}</option>
+                ))}
+              </select>
+            </div>
+          )
+        }
         <div class="field sm:col-span-2">
-          <label for={`${id}-interest`}>{f.interest}</label>
-          <select id={`${id}-interest`} name="interest">
-            {f.interests.map((label, i) => (
-              <option value={interestValues[i]}>{label}</option>
-            ))}
-          </select>
-        </div>
-        <div class="field sm:col-span-2">
-          <label for={`${id}-message`}>{f.message}</label>
-          <textarea id={`${id}-message`} name="message" rows="4" maxlength="2000" placeholder={f.messageHint} />
+          <label for={`${id}-message`}>{isDist ? d.message : f.message}</label>
+          <textarea
+            id={`${id}-message`}
+            name="message"
+            rows={isDist ? 3 : 4}
+            maxlength={isDist ? 1700 : 2000}
+            placeholder={isDist ? d.messageHint : f.messageHint}
+          />
         </div>
 
         {/* Hidden from people; bots fill it in. */}
@@ -90,14 +139,14 @@ const id = `cf-${lang}`;
         <div class="flex flex-wrap items-center gap-4 sm:col-span-2">
           <button type="submit" class="btn btn-brand">
             <Send aria-hidden="true" />
-            <span class="label">{f.send}</span>
+            <span class="label">{send}</span>
           </button>
           <p class="status font-semibold" role="status" aria-live="polite" />
         </div>
       </form>
 
       <div class="sent hidden" role="status" tabindex="-1">
-        <p class="mt-6 rounded-2xl bg-fresh-50 p-5 text-lg font-bold text-fresh-700">{f.sent}</p>
+        <p class="mt-6 rounded-2xl bg-fresh-50 p-5 text-lg font-bold text-fresh-700">{sentText}</p>
         <button type="button" class="another btn btn-outline mt-4">
           {f.another}
         </button>
@@ -165,6 +214,7 @@ const id = `cf-${lang}`;
 
     function validate(): string | null {
       if (value('name').length < 2) return 'name';
+      if (field('zone') && value('zone').length < 2) return 'zone';
       const email = value('email');
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'email';
       const phone = value('phone');
@@ -198,7 +248,10 @@ const id = `cf-${lang}`;
             phone: value('phone'),
             email: value('email'),
             interest: value('interest'),
-            message: value('message'),
+            // The CRM has no "area" field: it goes first in the message.
+            message: field('zone')
+              ? [`Zona: ${value('zone')}`, value('message')].filter(Boolean).join('\n')
+              : value('message'),
             website: String(data.get('website') ?? ''),
             startedAt,
             submissionId,
@@ -247,6 +300,10 @@ const id = `cf-${lang}`;
   }
   .field label {
     font-weight: 700;
+  }
+  .star {
+    color: var(--color-accent-600);
+    font-weight: 800;
   }
   .req {
     font-weight: 500;

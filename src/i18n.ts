@@ -49,6 +49,7 @@ export const routes = {
   home: { es: '/', en: '/en' },
   products: { es: '/productos', en: '/en/products' },
   nezka: { es: '/nezka', en: '/en/nezka' },
+  distributors: { es: '/distribuidores', en: '/en/distributors' },
 } as const;
 export type RouteKey = keyof typeof routes;
 
@@ -101,6 +102,12 @@ const es = {
       cta: 'Cotice Nezka en línea',
       trust: ['Precios FOB Miami', 'Por caja o por pallet', 'Mayoristas desde 2003'],
     },
+    /** Small band low on the home page, for businesses that want to resell Nezka. */
+    distributor: {
+      title: '¿Quiere distribuir Nezka en su zona?',
+      text: 'Precio de distribuidor por pallet.',
+      cta: 'Ver cómo funciona',
+    },
   },
   contact: {
     title: 'Pida su cotización',
@@ -140,6 +147,35 @@ const es = {
         busy: 'Hay muchos mensajes en este momento. Inténtelo en un minuto.',
         generic: 'No se pudo enviar. Llámenos o escríbanos por WhatsApp.',
       },
+    },
+  },
+  distributors: {
+    title: 'Distribuidores de Nezka | Elpidio Jr. Produce Co.',
+    description:
+      'Distribuya víveres Nezka en su zona: compra por pallet, precio de distribuidor FOB Miami y apoyo de marca.',
+    eyebrow: 'Distribuidores',
+    h1: ['Distribuya', 'Nezka', 'en su zona'],
+    lead: (n: number) =>
+      `Compre por pallet a precio de distribuidor y lleve ${n} productos Nezka a los mercados de su área.`,
+    cta: 'Quiero ser distribuidor',
+    pointsLabel: 'Qué ofrecemos',
+    points: [
+      { title: 'Buen margen', text: 'Precio de distribuidor para revender con ganancia.' },
+      { title: 'Su zona', text: 'Acordamos con usted la zona que cubre.' },
+      { title: 'Por pallet', text: 'Compra por pallet. Precios FOB Miami, FL.' },
+      { title: 'Apoyo de marca', text: 'Fotos, catálogo y lista de precios para sus clientes.' },
+    ],
+    form: {
+      title: 'Quiero ser distribuidor',
+      lead: 'Déjenos sus datos y le llamamos para hablar de precios y zona.',
+      zone: 'Zona que cubre',
+      zoneHint: 'Ej. Orlando, Tampa o todo el centro de Florida',
+      message: '¿Algo más?',
+      messageHint: 'Productos, pallets al mes, clientes que atiende…',
+      requiredNote: 'Obligatorio',
+      send: 'Enviar solicitud',
+      sent: '¡Gracias! Recibimos su solicitud y le llamamos pronto.',
+      zoneError: 'Escriba la zona que cubre.',
     },
   },
   catalog: {
@@ -356,6 +392,11 @@ const en: typeof es = {
       cta: 'Get a Nezka quote online',
       trust: ['FOB Miami prices', 'By the box or pallet', 'Wholesalers since 2003'],
     },
+    distributor: {
+      title: 'Want to distribute Nezka in your area?',
+      text: 'Distributor pricing by the pallet.',
+      cta: 'See how it works',
+    },
   },
   contact: {
     title: 'Ask for a quote',
@@ -395,6 +436,35 @@ const en: typeof es = {
         busy: 'We are getting many messages right now. Please try again in a minute.',
         generic: 'We could not send it. Please call us or message us on WhatsApp.',
       },
+    },
+  },
+  distributors: {
+    title: 'Nezka distributors | Elpidio Jr. Produce Co.',
+    description:
+      'Distribute Nezka groceries in your area: buy by the pallet at distributor pricing, FOB Miami, with brand support.',
+    eyebrow: 'Distributors',
+    h1: ['Distribute', 'Nezka', 'in your area'],
+    lead: (n: number) =>
+      `Buy by the pallet at distributor pricing and bring ${n} Nezka products to the stores in your area.`,
+    cta: 'Become a distributor',
+    pointsLabel: 'What we offer',
+    points: [
+      { title: 'Good margin', text: 'Distributor pricing so you resell at a profit.' },
+      { title: 'Your area', text: 'We agree with you on the area you cover.' },
+      { title: 'By the pallet', text: 'Buy by the pallet. FOB Miami, FL prices.' },
+      { title: 'Brand support', text: 'Photos, catalog and price list for your customers.' },
+    ],
+    form: {
+      title: 'Become a distributor',
+      lead: 'Leave your details and we will call you about pricing and area.',
+      zone: 'Area you cover',
+      zoneHint: 'E.g. Orlando, Tampa or all of Central Florida',
+      message: 'Anything else?',
+      messageHint: 'Products, pallets per month, customers you serve…',
+      requiredNote: 'Required',
+      send: 'Send request',
+      sent: 'Thank you! We got your request and will call you soon.',
+      zoneError: 'Enter the area you cover.',
     },
   },
   catalog: {
