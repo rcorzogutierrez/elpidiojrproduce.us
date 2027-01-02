@@ -4,7 +4,7 @@
  * points and the request form, which reaches the CRM like the contact form (interest "Distribuidor Nezka").
  */
 import { Image } from 'astro:assets';
-import { ArrowDown, Boxes, Handshake, MapPin, Megaphone, TrendingUp } from '@lucide/astro';
+import { ArrowDown, Boxes, Handshake, LayoutGrid, MapPin, Megaphone } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import ContactForm from '../components/ContactForm.astro';
 import original from '../assets/hero/coconut-milk-drink-original.webp';
@@ -22,7 +22,7 @@ const { lang } = Astro.props;
 const m = t(lang).distributors;
 const [before, brand, after] = m.h1;
 const formId = lang === 'es' ? 'solicitud' : 'apply';
-const icons = [TrendingUp, MapPin, Boxes, Megaphone];
+const icons = [LayoutGrid, MapPin, Boxes, Megaphone];
 const shelf = [
   { src: coco, h: 200, x: 4, r: -4 },
   { src: original, h: 190, x: 26, r: -1 },

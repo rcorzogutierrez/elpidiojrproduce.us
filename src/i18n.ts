@@ -108,7 +108,7 @@ const es = {
     /** Small band low on the home page, for businesses that want to resell Nezka. */
     distributor: {
       title: '¿Quiere distribuir Nezka en su zona?',
-      text: 'Precio de distribuidor por pallet.',
+      text: 'Surtido completo, apoyo de marca y trato directo desde Miami.',
       cta: 'Ver cómo funciona',
     },
   },
@@ -155,22 +155,22 @@ const es = {
   distributors: {
     title: 'Distribuidores de Nezka | Elpidio Jr. Produce Co.',
     description:
-      'Distribuya víveres Nezka en su zona: compra por pallet, precio de distribuidor FOB Miami y apoyo de marca.',
+      'Distribuya víveres Nezka en su zona: surtido completo, compra por pallet desde Miami y apoyo de marca.',
     eyebrow: 'Distribuidores',
     h1: ['Distribuya', 'Nezka', 'en su zona'],
     lead: (n: number) =>
-      `Compre por pallet a precio de distribuidor y lleve ${n} productos Nezka a los mercados de su área.`,
+      `Lleve los ${n} productos Nezka a los mercados de su área, con trato directo del mayorista en Miami.`,
     cta: 'Quiero ser distribuidor',
     pointsLabel: 'Qué ofrecemos',
     points: [
-      { title: 'Buen margen', text: 'Precio de distribuidor para revender con ganancia.' },
+      { title: 'Surtido completo', text: 'Todo el catálogo Nezka con un solo proveedor.' },
       { title: 'Su zona', text: 'Acordamos con usted la zona que cubre.' },
-      { title: 'Por pallet', text: 'Compra por pallet. Precios FOB Miami, FL.' },
+      { title: 'Por pallet', text: 'Compra por pallet, FOB Miami, FL.' },
       { title: 'Apoyo de marca', text: 'Fotos, catálogo y lista de precios para sus clientes.' },
     ],
     form: {
       title: 'Quiero ser distribuidor',
-      lead: 'Déjenos sus datos y le llamamos para hablar de precios y zona.',
+      lead: 'Déjenos sus datos y le llamamos para hablar de su zona.',
       zone: 'Zona que cubre',
       zoneHint: 'Ej. Orlando, Tampa o todo el centro de Florida',
       message: '¿Algo más?',
@@ -398,7 +398,7 @@ const en: typeof es = {
     },
     distributor: {
       title: 'Want to distribute Nezka in your area?',
-      text: 'Distributor pricing by the pallet.',
+      text: 'Full range, brand support and direct service from Miami.',
       cta: 'See how it works',
     },
   },
@@ -445,22 +445,22 @@ const en: typeof es = {
   distributors: {
     title: 'Nezka distributors | Elpidio Jr. Produce Co.',
     description:
-      'Distribute Nezka groceries in your area: buy by the pallet at distributor pricing, FOB Miami, with brand support.',
+      'Distribute Nezka groceries in your area: full range, buy by the pallet from Miami, with brand support.',
     eyebrow: 'Distributors',
     h1: ['Distribute', 'Nezka', 'in your area'],
     lead: (n: number) =>
-      `Buy by the pallet at distributor pricing and bring ${n} Nezka products to the stores in your area.`,
+      `Bring all ${n} Nezka products to the stores in your area, with direct service from the Miami wholesaler.`,
     cta: 'Become a distributor',
     pointsLabel: 'What we offer',
     points: [
-      { title: 'Good margin', text: 'Distributor pricing so you resell at a profit.' },
+      { title: 'Full range', text: 'The whole Nezka catalog from one supplier.' },
       { title: 'Your area', text: 'We agree with you on the area you cover.' },
-      { title: 'By the pallet', text: 'Buy by the pallet. FOB Miami, FL prices.' },
+      { title: 'By the pallet', text: 'Buy by the pallet, FOB Miami, FL.' },
       { title: 'Brand support', text: 'Photos, catalog and price list for your customers.' },
     ],
     form: {
       title: 'Become a distributor',
-      lead: 'Leave your details and we will call you about pricing and area.',
+      lead: 'Leave your details and we will call you about your area.',
       zone: 'Area you cover',
       zoneHint: 'E.g. Orlando, Tampa or all of Central Florida',
       message: 'Anything else?',
